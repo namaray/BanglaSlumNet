@@ -1,6 +1,6 @@
 # BanglaSlumNet — Master Plan
 
-Last updated: 2026-11-22. The benchmark is built and E0, E2–E5 are done; see [§3.5](#35-benchmark-results-2026-11-22). Only E1 (GRAM with adaptation, needs a Colab GPU) remains.
+Last updated: 2026-11-30. The benchmark is built and E0–E5 are done; see [§3.3](#33-gram-fails-on-dhaka) for E1 (GRAM with test-time adaptation, run on Kaggle) and [§3.5](#35-benchmark-results-2026-11-22) for the rest. The E5 spot-check answers are still to be scored.
 
 This is the single source of truth for what BanglaSlumNet is, what we found, what the paper claims, and what we do next. It **supersedes the direction** set in `PROJECT_RECOVERY_PLAN.md`, `SPEC.md`, `SUPERVISOR_BRIEF.md`, and `NEXT_SESSION.md`. Those files stay in the repo as history (see [§13](#13-status-of-older-documents)).
 
@@ -52,7 +52,7 @@ Dhaka is missing from every recent slum-mapping benchmark, and the state-of-the-
 | # | Contribution | Type | Status |
 |---|---|---|---|
 | C1 | Dhaka benchmark: year-matched labels and imagery, dense-formal hard negatives, spatially blocked splits, released as scripts and derived labels | Dataset / benchmark | **Built** (2017, 2023); release pending |
-| C2 | Transfer-failure analysis of GRAM on Dhaka | Empirical finding | Preliminary, zero-shot only ([§3.3](#33-gram-fails-on-dhaka-preliminary)); E1 needs a GPU |
+| C2 | Transfer-failure analysis of GRAM on Dhaka | Empirical finding | **Done** (E1, [§3.3](#33-gram-fails-on-dhaka)): cell AUC 0.65 after adaptation vs 0.95 for ours |
 | C3 | Measured cost of region-box weak supervision | Empirical finding | **Done** (E4, §3.5) |
 | C4 | Open-data slum map of Dhaka, 2017 and 2023, with confident change | Applied science | **Done** for 2017/2023 (E5); spot-check pending; 2018–2022 optional |
 
@@ -136,7 +136,29 @@ Labels are exported per region (`gee/export_weak_labels.py:76-78`), so overlappi
 
 All 12 boxes are also still marked `ESTIMATE` / `TODO_VERIFY` in `config/regions_dhaka.yaml`. Together, §3.1 and §3.2 are a sufficient explanation for the ≈ 0.50 balanced accuracy.
 
-### 3.3 GRAM fails on Dhaka (preliminary)
+### 3.3 GRAM fails on Dhaka
+
+#### E1: full run with test-time adaptation (2026-11-29)
+
+Run on Kaggle (2 × T4, 41.7 min) with `scripts/kaggle/gram_tta_kaggle.py` at commit `3ec90bf`; notebook record in `notebooks/kaggle_gram_tta.ipynb`. Results in `results/gram_e1/` (run log, metric tables, per-cell probabilities); the raw maps stay in `data/raw/gram_kaggle_2018/` (git-ignored, derived from Esri imagery).
+
+- **Input:** 1,118 Esri World Imagery Wayback zoom-16 tiles (release 23001: one WorldView-3 capture of 2018-01-21 across Dhaka), covering the whole ESA mapped area. Zoom 16 is the zoom GRAM's authors used.
+- **Domain choice without labels:** each of GRAM's 12 domain indices was run over every tile; index 6 agreed most with the other 11 experts (mean IoU 0.125). Scoring all 12 against ESA afterwards shows index 6 is also the best in hindsight (`gram_kaggle2018_sweep_summary.csv`), so the label-free choice cost GRAM nothing. Eight of the 12 indices rank slum cells *below* non-slum cells (cell AUC 0.35–0.39).
+- **Adaptation** as in GRAM's `main_moe_pl_v3.py`: top 50% of tiles by expert agreement (559), 10 epochs on its own argmax pseudo-labels; loss fell 0.0150 → 0.0075.
+
+**Same 8,463 labelled 100 m cells (1,730 slum)**, threshold 0.5 (`results/gram_e1/gram_kaggle2018_*_cells.csv`, figure `fig_gram_roc`):
+
+| Model | Cell AUC | Balanced acc. | Recall | FPR | FPR look-alike | Predicted slum |
+|---|---:|---:|---:|---:|---:|---:|
+| GRAM, zero-shot (index 6) | 0.565 | 0.527 | 92.3% | 87.0% | 84.9% | 88.1% |
+| GRAM, adapted | 0.653 | 0.515 | 98.6% | 95.7% | 96.5% | 96.3% |
+| Ours (S2 + Open Buildings + context) | **0.953** | **0.873** | 82.6% | **8.0%** | 38.4% | 23.2% |
+
+- **Adaptation improves ranking but not decisions.** AUC rises 0.56 → 0.65, but self-training on its own pseudo-labels pushes GRAM to call 96% of built-up cells slum (the "slum" pixel share over all tiles rose from 46% to 55%). At its own threshold it cannot tell slum from formal built-up land.
+- **Pixel level** inside the mapped area, every 4th pixel per axis (4.0 M pixels, 7.8% ESA slum): AUC 0.77 zero-shot, 0.80 adapted, precision 14% / 13%, about half of all pixels predicted slum. Pixel AUC is higher than cell AUC because the pixel set includes water, fields and open land that GRAM correctly rates low; the cells are restricted to built-up land, where the actual task is. Report the cell numbers as the headline, the pixel numbers for comparability with GRAM's paper.
+- **Fairness notes for the paper:** GRAM gets its own released weights, its own zoom, its own adaptation recipe and a domain index that is the best of 12 even with hindsight. The imagery is 2018 against 2017 labels, the closest Wayback release; our model uses 2017 Sentinel-2. Our numbers are out-of-fold under 2 km spatial blocks; GRAM never saw Dhaka labels.
+
+#### May 2026 zero-shot run (superseded by E1)
 
 GRAM's 27 saved probability maps from the May run (`gram-zero-shot` branch, restored to `data/raw/gram_zero_shot_z16/`), scored with `scripts/score_gram.py` against ESA polygons, **inside the ESA mapped area only**. A pixel counts as predicted slum at probability ≥ 0.5.
 
@@ -333,7 +355,7 @@ AUC, balanced accuracy, precision / recall / F1, IoU, **dense-formal false-posit
 | ID | Experiment | Answers | Status (2026-11-22) |
 |---|---|---|---|
 | **E0** | Label audit: ESA vs region boxes, overlaps, polygon sizes | RQ3, C3 | Done (§3.1–3.2), figure `fig_label_audit` |
-| **E1** | GRAM done properly: zoom-18 tiles, test-time adaptation, all 12 domain indices, scored on ESA-labelled test blocks | RQ1, C2 | **Open.** Scorer ready (`scripts/score_gram.py`); needs Esri licence decision (D3) and a Colab GPU |
+| **E1** | GRAM done properly: authors' zoom (16), test-time adaptation, all 12 domain indices, whole mapped area | RQ1, C2 | **Done** 2026-11-29 on Kaggle (§3.3), figure `fig_gram_roc`: cell AUC 0.65 adapted vs 0.95 ours |
 | **E2** | Main benchmark: 2017, spatial CV, models from §5.5 | RQ2, C1 | Done with gradient boosting (§3.5); small CNN optional |
 | **E3** | Ablation: Sentinel-2 only → + Open Buildings → + context | RQ2 | Done (§3.5), figure `fig_ablation`; LocateAnything dropped (D2) |
 | **E4** | Weak-label cost: same model trained on (a) old region-box labels vs (b) ESA labels, both tested on ESA | RQ3, C3 | Done (§3.5), figure `fig_weak_labels` |
@@ -341,7 +363,7 @@ AUC, balanced accuracy, precision / recall / F1, IoU, **dense-formal false-posit
 
 ### 6.1 Decision gates
 
-- **After E1:** if GRAM with adaptation does well on Dhaka (say AUC ≥ 0.8), C2 becomes "GRAM transfers if adapted," which is still useful. The paper then leans on C1, C3 and C4.
+- **After E1:** if GRAM with adaptation does well on Dhaka (say AUC ≥ 0.8), C2 becomes "GRAM transfers if adapted," which is still useful. The paper then leans on C1, C3 and C4. **Outcome (2026-11-30):** adapted cell AUC 0.65, so C2 stands as a transfer failure.
 - **After E2:** if our spatial-CV AUC is near 0.5, it becomes a benchmark plus negative-results paper (C1–C3). Skip E5.
 
 ### 6.2 Stop conditions (do not spend more GPU if…)

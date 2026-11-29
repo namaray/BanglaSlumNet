@@ -27,7 +27,7 @@ import yaml  # noqa: E402
 from matplotlib.colors import ListedColormap  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 from shapely.geometry import box  # noqa: E402
-from sklearn.metrics import roc_curve  # noqa: E402
+from sklearn.metrics import roc_auc_score, roc_curve  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from src.data.grid import load_benchmark_config, load_grid  # noqa: E402
@@ -141,19 +141,21 @@ def fig_weak_labels(cfg, out, features="s2_ob"):
     save(fig, out, "fig_weak_labels")
 
 
-def fig_gram_roc(cfg, out, tag="z16_zeroshot", features="all"):
+def fig_gram_roc(cfg, out, tags=("kaggle2018_zeroshot", "kaggle2018_tta"), features="all"):
+    """E1: ROC on the same labelled cells for our model and GRAM before / after test-time adaptation."""
     t = cfg["benchmark"]["tables_dir"]
-    cell = pd.read_csv(os.path.join(t, f"gram_{tag}_cell_probs.csv"))
-    cell = cell[cell.label != -1]
     y = cfg["reference_year"]
-    ours = pd.read_csv(os.path.join(cfg["benchmark"]["runs_dir"], f"oof_{y}_{y}_{features}.csv"))
-    d = cell.merge(ours[["row", "col", "prob"]], on=["row", "col"])
-    auc = pd.read_csv(os.path.join(t, f"gram_{tag}_cells.csv")).set_index("model").auc
+    d = pd.read_csv(os.path.join(cfg["benchmark"]["runs_dir"], f"oof_{y}_{y}_{features}.csv"))[["row", "col", "prob"]]
+    for i, tag in enumerate(tags):
+        c = pd.read_csv(os.path.join(t, f"gram_{tag}_cell_probs.csv"))
+        c = c[c.label != -1][["row", "col", "label", "gram_prob"]].rename(columns={"gram_prob": f"g{i}"})
+        d = d.merge(c if i == 0 else c.drop(columns="label"), on=["row", "col"])
     fig, ax = plt.subplots(figsize=(3.0, 2.8))
     ax.plot([0, 1], [0, 1], color=NEUTRAL_MID, lw=1, ls="--")
-    for p, color, name, a in [(d.prob, BLUE, "Ours", auc.iloc[1]), (d.gram_prob, ORANGE, "GRAM, zero-shot", auc.iloc[0])]:
+    curves = [(d.prob, BLUE, "-", "Ours"), (d.g1, ORANGE, "-", "GRAM, adapted"), (d.g0, ORANGE, ":", "GRAM, zero-shot")]
+    for p, color, ls, name in curves:
         fpr, tpr, _ = roc_curve(d.label, p)
-        ax.plot(fpr, tpr, color=color, lw=2, label=f"{name} (AUC {a:.2f})")
+        ax.plot(fpr, tpr, color=color, lw=2, ls=ls, label=f"{name} (AUC {roc_auc_score(d.label, p):.2f})")
     ax.set_xlabel("False-positive rate")
     ax.set_ylabel("True-positive rate")
     ax.set_xlim(0, 1)
