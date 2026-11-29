@@ -156,7 +156,7 @@ Run on Kaggle (2 × T4, 41.7 min) with `scripts/kaggle/gram_tta_kaggle.py` at co
 
 - **Adaptation improves ranking but not decisions.** AUC rises 0.56 → 0.65, but self-training on its own pseudo-labels pushes GRAM to call 96% of built-up cells slum (the "slum" pixel share over all tiles rose from 46% to 55%). At its own threshold it cannot tell slum from formal built-up land.
 - **Pixel level** inside the mapped area, every 4th pixel per axis (4.0 M pixels, 7.8% ESA slum): AUC 0.77 zero-shot, 0.80 adapted, precision 14% / 13%, about half of all pixels predicted slum. Pixel AUC is higher than cell AUC because the pixel set includes water, fields and open land that GRAM correctly rates low; the cells are restricted to built-up land, where the actual task is. Report the cell numbers as the headline, the pixel numbers for comparability with GRAM's paper.
-- **Fairness notes for the paper:** GRAM gets its own released weights, its own zoom, its own adaptation recipe and a domain index that is the best of 12 even with hindsight. The imagery is 2018 against 2017 labels, the closest Wayback release; our model uses 2017 Sentinel-2. Our numbers are out-of-fold under 2 km spatial blocks; GRAM never saw Dhaka labels.
+- **Fairness notes for the paper:** GRAM gets its own released weights, its own zoom, its own adaptation recipe and a domain index that is the best of 12 even with hindsight. Its training labels are the same kind as ours: existing "informal housing" delineations (Atlas of Informality, city datasets, and ESA EO4SD for Karachi, the same product family as our Dhaka reference), so scoring it against ESA uses its own label convention (`docs/LABELLING_GUIDE.md`). The imagery is 2018 against 2017 labels, the closest Wayback release; our model uses 2017 Sentinel-2. Our numbers are out-of-fold under 2 km spatial blocks; GRAM never saw Dhaka labels.
 
 #### May 2026 zero-shot run (superseded by E1)
 
@@ -241,6 +241,7 @@ All numbers come from gradient boosting on the 100 m cells, 5-fold spatial cross
 - **Spot-check, rater 1 of 2 (Al Nafiz, 2026-11-30)**, on Esri Wayback 3692 imagery (2025–26), scored with `scripts/score_spotcheck.py` (`results/spotcheck/`). He answered 9 yes, 82 no, 9 unsure. He agrees with the map's "no" classes (stable non-slum 95%, no longer slum 78%) but rarely confirms its "slum" claims (stable slum 3 of 19 decided, new slum 1 of 16); vs our 2023 map, precision 9%, recall 44% on the 91 decided cells.
   - **He also rejects most ESA reference slum:** only 4 of the 22 cells that are ≥ 50% ESA slum (2017) got "yes". So the gap is at least partly his definition (his notes: "both building and slum", "no tin shed") versus ESA's, or real redevelopment since 2017; it does not yet show the map is wrong.
   - **Before using it in the paper:** score the second rater for Cohen's kappa, and separate definition from change by showing the same raters the ESA-slum cells on 2018 imagery (Wayback 23001).
+  - **Follow-up (2026-11-30): local slum reference.** Rather than more spot-checks, build a human-labelled reference on 2023 imagery (Wayback 16453, one capture of 2023-11-10, sharper than the hazy recent release) with two questions, slum and informal housing: `docs/LABELLING_GUIDE.md`, `scripts/make_label_round.py`, `scripts/make_label_page.py`. Round 1: 200 stratified cells, two raters each.
 
 
 ---

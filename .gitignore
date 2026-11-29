@@ -55,3 +55,6 @@ drive/
 # IDE
 .vscode/
 .idea/
+
+# labelling answer keys stay local until rating is done (reproducible: make_label_round.py seed)
+results/labelling/*_key.csv
