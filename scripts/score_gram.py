@@ -13,6 +13,7 @@ for the comparison, out-of-fold predictions from scripts/run_cell_benchmark.py.
 
 CLI:
     python scripts/score_gram.py --gram_dir data/raw/gram_zero_shot_z16/outputs --zoom 16 --tag z16_zeroshot
+    python scripts/score_gram.py --gram_dir <kaggle>/tta --zoom 16 --tag <tag> --pixel_stride 4
 Writes results/tables/gram_<tag>_pixels.csv, gram_<tag>_cells.csv (side by side) and
 gram_<tag>_cell_probs.csv.
 """
@@ -45,58 +46,71 @@ def tile_pixel_centres(x, y, zoom, h, w):
     return np.meshgrid(cx, cy)
 
 
-def load_gram_pixels(gram_dir, zoom, grid_crs):
-    """All GRAM pixels as a table: location, tile, x/y in the grid CRS, probability."""
-    to_grid = Transformer.from_crs("EPSG:3857", grid_crs, always_xy=True)
-    parts = []
-    for f in sorted(glob.glob(os.path.join(gram_dir, "*_prob.npy"))):
+def stream_gram(gram_dir, zoom, grid, slum, mapped, stride):
+    """
+    One pass over the tiles, one tile in memory at a time (1,118 Kaggle tiles = 73 M pixels).
+    Returns per-cell sums and counts of GRAM probability over ALL pixels, a pixel-level sample
+    (every `stride`-th pixel per axis) of (location, prob, esa_slum) inside the mapped area,
+    and the tile side in pixels.
+    """
+    to_grid = Transformer.from_crs("EPSG:3857", grid.crs, always_xy=True)
+    psum = np.zeros((grid.nrows, grid.ncols))
+    pcnt = np.zeros((grid.nrows, grid.ncols))
+    samples, side = [], None
+    files = sorted(glob.glob(os.path.join(gram_dir, "*_prob.npy")))
+    for f in files:
         m = re.search(r"(.*)_x(\d+)_y(\d+)_prob\.npy$", os.path.basename(f))
         if not m:
             continue
         loc, x, y = m.group(1), int(m.group(2)), int(m.group(3))
         p = np.load(f)
         p = p.astype("float32") / 255.0 if p.dtype == np.uint8 else p.astype("float32")  # Kaggle maps are uint8
+        side = p.shape[0]
         mx, my = tile_pixel_centres(x, y, zoom, *p.shape)
-        gx, gy = to_grid.transform(mx.ravel(), my.ravel())
-        parts.append(pd.DataFrame({"location": loc, "tile": f"{x}_{y}", "x": gx, "y": gy, "prob": p.ravel()}))
-    if not parts:
+        gx, gy = to_grid.transform(mx, my)
+        r = np.floor((grid.top - gy) / grid.cell_m).astype(int)
+        c = np.floor((gx - grid.left) / grid.cell_m).astype(int)
+        ok = (r >= 0) & (r < grid.nrows) & (c >= 0) & (c < grid.ncols)
+        np.add.at(psum, (r[ok], c[ok]), p[ok])
+        np.add.at(pcnt, (r[ok], c[ok]), 1)
+        sx, sy, sp = gx[::stride, ::stride].ravel(), gy[::stride, ::stride].ravel(), p[::stride, ::stride].ravel()
+        inside = shapely.contains_xy(mapped, sx, sy)
+        if inside.any():
+            samples.append(pd.DataFrame({"location": loc, "prob": sp[inside],
+                                         "esa_slum": shapely.contains_xy(slum, sx[inside], sy[inside])}))
+    if side is None:
         raise FileNotFoundError(f"No *_x<X>_y<Y>_prob.npy files in {gram_dir}")
-    return pd.concat(parts, ignore_index=True)
+    return psum, pcnt, pd.concat(samples, ignore_index=True), side
 
 
-def run(gram_dir, zoom, tag, config, features):
+def run(gram_dir, zoom, tag, config, features, stride=1):
     cfg = load_benchmark_config(config)
     thr, tables = cfg["benchmark"]["threshold"], cfg["benchmark"]["tables_dir"]
     grid, frac = load_grid(os.path.join(cfg["paths"]["derived_dir"], "grid"))
     year = cfg["reference_year"]
-    px = load_gram_pixels(gram_dir, zoom, grid.crs)
 
-    # Pixel level: ESA polygon membership inside the mapped area (outside it absence means nothing)
+    # ESA polygon membership; only inside the mapped area does absence mean non-slum
     esa = gpd.read_file(cfg["paths"]["esa_shp"]).to_crs(grid.crs)
     slum = esa.geometry.buffer(0).union_all()
     mapped = gpd.read_file(cfg["paths"]["mapped_area"]).to_crs(grid.crs).union_all()
     shapely.prepare(slum)
     shapely.prepare(mapped)
-    px["esa_slum"] = shapely.contains_xy(slum, px.x.values, px.y.values)
-    px["in_mapped"] = shapely.contains_xy(mapped, px.x.values, px.y.values)
+    psum, pcnt, px, side = stream_gram(gram_dir, zoom, grid, slum, mapped, stride)
+
+    # Pixel level (sampled every `stride` pixels per axis)
     pix_rows = []
-    for loc, g in px[px.in_mapped].groupby("location"):
+    for loc, g in px.groupby("location"):
         pix_rows.append({"location": loc, "pixels": len(g), "esa_slum_share": g.esa_slum.mean(),
                          **binary_metrics(g.esa_slum, g.prob, thr)})
-    g = px[px.in_mapped]
-    pix_rows.append({"location": "ALL", "pixels": len(g), "esa_slum_share": g.esa_slum.mean(),
-                     **binary_metrics(g.esa_slum, g.prob, thr)})
+    pix_rows.append({"location": "ALL", "pixels": len(px), "esa_slum_share": px.esa_slum.mean(),
+                     **binary_metrics(px.esa_slum, px.prob, thr)})
     pix = pd.DataFrame(pix_rows)
 
-    # Cell level: mean GRAM probability per benchmark cell, keeping well-covered cells
-    col = np.floor((px.x - grid.left) / grid.cell_m).astype(int)
-    row = np.floor((grid.top - px.y) / grid.cell_m).astype(int)
-    px["row"], px["col"] = row, col
-    cell = px.groupby(["row", "col"]).agg(gram_prob=("prob", "mean"), n_px=("prob", "size")).reset_index()
-    side = int(round(np.sqrt(px.groupby("tile").size().iloc[0])))  # pixels per tile side (256, or 64 for sweeps)
+    # Cell level: mean GRAM probability per benchmark cell over all pixels, well-covered cells only
     pixel_m = 2 * WEB_MERC_HALF / 2 ** zoom / side * np.cos(np.radians(23.75))
     full = (grid.cell_m / pixel_m) ** 2
-    cell = cell[cell.n_px >= 0.9 * full]
+    rr, cc = np.nonzero(pcnt >= 0.9 * full)
+    cell = pd.DataFrame({"row": rr, "col": cc, "gram_prob": psum[rr, cc] / pcnt[rr, cc], "n_px": pcnt[rr, cc]})
     cells = pd.read_csv(os.path.join(cfg["paths"]["derived_dir"], f"cells_{year}.csv"))
     cell = cell.merge(cells[["row", "col", "label", "slum_frac", "ob_presence", "ob_height_mean"]], on=["row", "col"])
     cell.to_csv(os.path.join(tables, f"gram_{tag}_cell_probs.csv"), index=False)
@@ -115,7 +129,8 @@ def run(gram_dir, zoom, tag, config, features):
     cmp.to_csv(os.path.join(tables, f"gram_{tag}_cells.csv"), index=False)
 
     pd.set_option("display.width", 160)
-    print(f"  GRAM pixels: {len(px):,} ({int(px.in_mapped.sum()):,} inside the ESA mapped area), pixel ~{pixel_m:.2f} m")
+    print(f"  GRAM pixels inside the ESA mapped area: {len(px):,} sampled (every {stride} per axis), "
+          f"pixel ~{pixel_m:.2f} m; {len(cell):,} fully covered cells")
     print("\n  Pixel level vs ESA (inside mapped area):\n" + pix[["location", "pixels", "esa_slum_share", "auc", "precision",
           "recall", "iou", "fpr", "pred_pos_rate"]].round(3).to_string(index=False))
     print(f"\n  Cell level, same {len(lab)} labelled cells ({int(lab.label.sum())} slum):\n" + cmp[["model", "auc", "balanced_acc",
@@ -130,5 +145,7 @@ if __name__ == "__main__":
     p.add_argument("--tag", required=True)
     p.add_argument("--features", default="all", help="feature set of our model to compare against")
     p.add_argument("--config", default="config/benchmark.yaml")
+    p.add_argument("--pixel_stride", type=int, default=1,
+                   help="pixel-level metrics use every Nth pixel per axis (cells always use all pixels)")
     a = p.parse_args()
-    run(a.gram_dir, a.zoom, a.tag, a.config, a.features)
+    run(a.gram_dir, a.zoom, a.tag, a.config, a.features, a.pixel_stride)
