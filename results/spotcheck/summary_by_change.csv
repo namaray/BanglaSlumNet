@@ -1,0 +1,6 @@
+rater,change,n,yes,no,unsure,agree_with_map,agree_with_pred_2023
+Al Nafiz,stable_slum,20,3,16,1,0.15789473684210525,0.15789473684210525
+Al Nafiz,new_slum,20,1,15,4,0.0625,0.0625
+Al Nafiz,no_longer_slum,20,4,14,2,0.7777777777777778,0.7777777777777778
+Al Nafiz,stable_nonslum,20,1,18,1,0.9473684210526315,0.9473684210526315
+Al Nafiz,uncertain,20,0,19,1,,0.5263157894736842

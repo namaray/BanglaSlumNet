@@ -1,6 +1,6 @@
 # BanglaSlumNet — Master Plan
 
-Last updated: 2026-11-30. The benchmark is built and E0–E5 are done; see [§3.3](#33-gram-fails-on-dhaka) for E1 (GRAM with test-time adaptation, run on Kaggle) and [§3.5](#35-benchmark-results-2026-11-22) for the rest. The E5 spot-check answers are still to be scored.
+Last updated: 2026-11-30. The benchmark is built and E0–E5 are done; see [§3.3](#33-gram-fails-on-dhaka) for E1 (GRAM with test-time adaptation, run on Kaggle) and [§3.5](#35-benchmark-results-2026-11-22) for the rest. E5 spot-check: one of two raters scored (§3.5), second rater pending.
 
 This is the single source of truth for what BanglaSlumNet is, what we found, what the paper claims, and what we do next. It **supersedes the direction** set in `PROJECT_RECOVERY_PLAN.md`, `SPEC.md`, `SUPERVISOR_BRIEF.md`, and `NEXT_SESSION.md`. Those files stay in the repo as history (see [§13](#13-status-of-older-documents)).
 
@@ -238,6 +238,10 @@ All numbers come from gradient boosting on the 100 m cells, 5-fold spatial cross
 - Predicted slum covers 35.4 km² (2017) and 35.1 km² (2023) of cells, against ESA's 23.9 km² of exact area. The difference is entirely mixed or adjacent cells; no predicted slum cell lies far from an ESA slum.
 - A plain 0.5 cut flags 76% of stable slum as changed, which is noise. Counting only confident switches (< 0.1 one year, ≥ 0.9 the other): **0.7 km² new slum, 0.9 km² no longer slum**, 17.7 km² uncertain.
 - A blind 100-cell spot-check sheet with Google Maps links is in `results/tables/spotcheck_2017_2023.csv`; the answer key is in `spotcheck_2017_2023_key.csv`.
+- **Spot-check, rater 1 of 2 (Al Nafiz, 2026-11-30)**, on Esri Wayback 3692 imagery (2025–26), scored with `scripts/score_spotcheck.py` (`results/spotcheck/`). He answered 9 yes, 82 no, 9 unsure. He agrees with the map's "no" classes (stable non-slum 95%, no longer slum 78%) but rarely confirms its "slum" claims (stable slum 3 of 19 decided, new slum 1 of 16); vs our 2023 map, precision 9%, recall 44% on the 91 decided cells.
+  - **He also rejects most ESA reference slum:** only 4 of the 22 cells that are ≥ 50% ESA slum (2017) got "yes". So the gap is at least partly his definition (his notes: "both building and slum", "no tin shed") versus ESA's, or real redevelopment since 2017; it does not yet show the map is wrong.
+  - **Before using it in the paper:** score the second rater for Cohen's kappa, and separate definition from change by showing the same raters the ESA-slum cells on 2018 imagery (Wayback 23001).
+
 
 ---
 
@@ -359,7 +363,7 @@ AUC, balanced accuracy, precision / recall / F1, IoU, **dense-formal false-posit
 | **E2** | Main benchmark: 2017, spatial CV, models from §5.5 | RQ2, C1 | Done with gradient boosting (§3.5); small CNN optional |
 | **E3** | Ablation: Sentinel-2 only → + Open Buildings → + context | RQ2 | Done (§3.5), figure `fig_ablation`; LocateAnything dropped (D2) |
 | **E4** | Weak-label cost: same model trained on (a) old region-box labels vs (b) ESA labels, both tested on ESA | RQ3, C3 | Done (§3.5), figure `fig_weak_labels` |
-| **E5** | Maps and change: best model per year, confident change only, spot-check | RQ4, C4 | Done for 2017/2023 (§3.5), figure `fig_maps`; spot-check sheet to fill; 2018–2022 optional (one export per year) |
+| **E5** | Maps and change: best model per year, confident change only, spot-check | RQ4, C4 | Done for 2017/2023 (§3.5), figure `fig_maps`; spot-check: 1 of 2 raters scored; 2018–2022 optional (one export per year) |
 
 ### 6.1 Decision gates
 
