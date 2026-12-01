@@ -74,7 +74,8 @@ a {{ color:var(--accent); }}
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
 <input type="text" id="rater" placeholder="Your name" style="max-width:220px;margin:0">
 <button onclick="download()">Download CSV</button>
-<a href="#guide">Guide &amp; examples</a></div></header>
+<a href="#guide">Guide &amp; examples</a></div>
+<div id="status" style="font-size:13px;margin-top:4px;color:var(--muted)"></div></header>
 <main>
 <section id="guide" class="help">
 <h2>How to judge</h2>
@@ -94,24 +95,61 @@ const KEY = "banglaslumnet_label_round{k}_{release}";
 const ids = {ids};
 let state = {{}};
 try {{ state = JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch (e) {{}}
-function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(state)); }} catch (e) {{}} count(); }}
+// Opened through scripts/serve_label_page.py (http://127.0.0.1:...), every change is written to a
+// CSV on disk at once; opened as a plain file, answers stay in this browser until Download CSV.
+const SERVER = location.protocol.startsWith("http");
+const statusEl = document.getElementById("status");
+let seq = 0, noteTimer = null;
+function status(msg, bad) {{ statusEl.textContent = msg; statusEl.style.color = bad ? "#c0392b" : "var(--muted)"; }}
+function push() {{
+  if (!SERVER) {{ status("Saved in this browser only. Use Download CSV when done."); return; }}
+  const name = (rater.value || "").trim();
+  if (!name) {{ status("Type your name at the top: answers are not saved to file until you do.", true); return; }}
+  const mine = ++seq;
+  fetch("save", {{method: "POST", headers: {{"Content-Type": "application/json"}},
+                 body: JSON.stringify({{rater: name, seq: mine, state}})}})
+    .then(r => {{ if (!r.ok) throw new Error(r.status); if (mine === seq) status("Saved to file ✓ " + new Date().toLocaleTimeString()); }})
+    .catch(() => status("NOT saved to file: is the save server still running? (kept in this browser)", true));
+}}
+function save(now = true) {{
+  try {{ localStorage.setItem(KEY, JSON.stringify(state)); }} catch (e) {{}}
+  count();
+  if (now) push(); else {{ clearTimeout(noteTimer); noteTimer = setTimeout(push, 600); }}
+}}
 function count() {{ document.getElementById("done").textContent = ids.filter(i => state[i] && state[i].s && state[i].f).length; }}
 function setRadio(i, q, v) {{ const r = document.querySelector(`input[name="${{q}}${{i}}"][value="${{v}}"]`); if (r) r.checked = true; }}
+function apply() {{
+  for (const i of ids) {{
+    const s = state[i] || {{}};
+    if (s.s) setRadio(i, "s", s.s);
+    if (s.f) setRadio(i, "f", s.f);
+    document.getElementById(`n${{i}}`).value = s.n || "";
+  }}
+  count();
+}}
 for (const i of ids) {{
-  const s = state[i] || {{}};
-  if (s.s) setRadio(i, "s", s.s);
-  if (s.f) setRadio(i, "f", s.f);
-  const t = document.getElementById(`n${{i}}`); t.value = s.n || "";
+  const t = document.getElementById(`n${{i}}`);
   for (const q of ["s", "f"]) document.querySelectorAll(`input[name="${{q}}${{i}}"]`).forEach(r => r.addEventListener("change", () => {{
     state[i] = {{...(state[i]||{{}}), [q]: r.value}};
     if (q === "s" && r.value === "yes") {{ state[i].f = "yes"; setRadio(i, "f", "yes"); }}
     save(); }}));
-  t.addEventListener("input", () => {{ state[i] = {{...(state[i]||{{}}), n: t.value}}; save(); }});
+  t.addEventListener("input", () => {{ state[i] = {{...(state[i]||{{}}), n: t.value}}; save(false); }});
 }}
-count();
+apply();
 const rater = document.getElementById("rater");
 rater.value = state.rater || "";
-rater.addEventListener("input", () => {{ state.rater = rater.value; save(); }});
+rater.addEventListener("input", () => {{ state.rater = rater.value; save(false); }});
+// Restore answers already saved to file for this name (e.g. another browser), without overwriting newer local ones
+function load() {{
+  const name = (rater.value || "").trim();
+  if (!SERVER || !name) return push();
+  fetch("load?rater=" + encodeURIComponent(name)).then(r => r.json()).then(saved => {{
+    for (const [k, v] of Object.entries(saved || {{}})) if (k !== "rater" && !(state[k] && (state[k].s || state[k].f))) state[k] = v;
+    apply(); save();
+  }}).catch(() => push());
+}}
+rater.addEventListener("change", load);
+load();
 const rows = {rows};
 function download() {{
   const name = (rater.value || "").trim();
