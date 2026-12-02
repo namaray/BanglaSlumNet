@@ -81,7 +81,7 @@ a {{ color:var(--accent); }}
 <h2>How to judge</h2>
 <p>Look only at the <b>yellow square (100 m &times; 100 m)</b>. Imagery: Esri World Imagery, capture {date}. Answer two questions about what covers <b>more than half</b> of the square.</p>
 <ol>
-<li><b>Slum (bosti)?</b> Very small, tightly packed dwellings, mostly <b>tin / kutcha</b> roofs (corrugated iron, tarps, bamboo), usually one storey, reached by narrow footpaths rather than roads. Tin-shed rows built for rent count.</li>
+<li><b>Slum (bosti)?</b> Very small, tightly packed dwellings, mostly <b>tin / kutcha</b> roofs (corrugated iron, tarps, bamboo), usually one storey, reached by narrow footpaths rather than roads. Tin-shed rows built for rent count. <b>Bihari camps do not count as slum.</b></li>
 <li><b>Informal (unplanned) housing?</b> Dense housing with no planned layout: irregular lanes, tiny plots, buildings packed without gaps, <b>tin or concrete</b>, up to about 4 storeys. Every slum is informal housing, so a slum "yes" sets this to yes.</li>
 </ol>
 <p><b>Not housing, answer no to both:</b> factories, warehouses, markets (large uniform roofs), schools, open land, water, roads. Planned blocks and apartment towers are no to both.

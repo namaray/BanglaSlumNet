@@ -34,7 +34,7 @@ Judge only the 100 m square, by what covers **more than half** of it.
 
 1. **Slum (bosti):** very small, tightly packed dwellings, mostly tin / kutcha roofs (corrugated
    iron, tarps, bamboo), usually one storey, reached by narrow footpaths rather than roads.
-   Tin-shed rows built for rent count.
+   Tin-shed rows built for rent count. Bihari camps do not count as slum (decided 2026-12-02).
 2. **Informal (unplanned) housing:** dense housing with no planned layout: irregular lanes, tiny
    plots, buildings packed without gaps, tin or concrete, up to about 4 storeys. Every slum is
    informal housing.
@@ -70,6 +70,19 @@ never shown before, at most 2 per stratum per 2 km block. Strata (`scripts/make_
 
 Round 2's mix will be adjusted from round 1's yield so that the reference has at least 100–150
 slum "yes" cells. Analysis weights each stratum by its share of the city.
+
+## Targeted training round (round 2, added 2026-12-02)
+
+Round 1 gave too few slum cells to train on, so round 2 goes to 27 places that OpenStreetMap
+contributors named or drew as slums (`config/label_sites.csv`, data (c) OpenStreetMap
+contributors, ODbL; `scripts/make_label_sites.py`): 231 cells inside and 189 around them. It
+replaces the round 2 planned in the table above.
+
+- **Training only.** These sites are picked because they are slums, so they cannot be used to
+  measure accuracy. The test set is round 1.
+- **Keep them apart.** When a round-1 cell is tested, no training cell may come from its spatial
+  fold. Cells without a fold get the fold of their 2 km block.
+- **Every cell is judged on its own.** Being at a slum site does not make a cell a slum.
 
 ## Protocol
 
