@@ -73,15 +73,15 @@ slum "yes" cells. Analysis weights each stratum by its share of the city.
 
 ## Targeted training round (round 2, added 2026-12-02)
 
-Round 1 gave too few slum cells to train on, so round 2 goes to 27 places that OpenStreetMap
+Round 1 gave too few slum cells to train on, so round 2 goes to 26 places that OpenStreetMap
 contributors named or drew as slums (`config/label_sites.csv`, data (c) OpenStreetMap
-contributors, ODbL; `scripts/make_label_sites.py`): 231 cells inside and 189 around them. It
+contributors, ODbL; `scripts/make_label_sites.py`): 219 cells inside and 182 around them. It
 replaces the round 2 planned in the table above.
 
 - **Training only.** These sites are picked because they are slums, so they cannot be used to
   measure accuracy. The test set is round 1.
 - **Keep them apart.** When a round-1 cell is tested, no training cell may come from its spatial
-  fold. Cells without a fold get the fold of their 2 km block.
+  fold.
 - **Every cell is judged on its own.** Being at a slum site does not make a cell a slum.
 
 ## Protocol

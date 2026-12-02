@@ -37,7 +37,7 @@ def run(k, n_in, n_out, seed):
     sites = pd.read_csv("config/label_sites.csv")
 
     def take(pool, n, site, stratum):
-        pool = pool[[rc not in used for rc in zip(pool.row, pool.col)]].head(n)
+        pool = pool[np.array([rc not in used for rc in zip(pool.row, pool.col)], dtype=bool)].head(n)
         used.update(zip(pool.row, pool.col))
         picks.append(pool.assign(site=site, stratum=stratum))
         return len(pool)
@@ -45,11 +45,15 @@ def run(k, n_in, n_out, seed):
     xy = {s.site: to_grid.transform(s.lon, s.lat) for s in sites.itertuples()}
     for name, (x, y) in xy.items():  # all insides first, so one site's surroundings never use up another's inside
         d = np.hypot(c.x - x, c.y - y)
-        take(c[((c.slum_frac >= .5) & (d <= 400)) | (d <= 120)].assign(d=d).sort_values("d"), n_in, name, "inside")
+        near = c.assign(d=d)  # before filtering: assigning to an EMPTY frame would add blank rows
+        if not take(near[((c.slum_frac >= .5) & (d <= 400)) | (d <= 120)].sort_values("d"), n_in, name, "inside"):
+            raise ValueError(f"no usable cells inside site {name}; remove it from config/label_sites.csv")
     for name, (x, y) in xy.items():
         d = np.hypot(c.x - x, c.y - y)
         take(c[(c.slum_frac == 0) & (d <= 800)].sample(frac=1, random_state=rng.integers(1 << 31)), n_out, name, "around")
     sel = pd.concat(picks).sample(frac=1, random_state=rng.integers(1 << 31)).reset_index(drop=True)
+    sel = sel.drop(columns="d")  # helper for sorting; only insides have it
+    assert not sel[["row", "col", "x", "y"]].isna().any().any() and not sel.duplicated(["row", "col"]).any()
     sel.insert(0, "id", np.arange(1, len(sel) + 1))
     lon, lat = Transformer.from_crs(grid.crs, 4326, always_xy=True).transform(sel.x.values, sel.y.values)
     sel["lat"], sel["lon"] = np.round(lat, 6), np.round(lon, 6)
