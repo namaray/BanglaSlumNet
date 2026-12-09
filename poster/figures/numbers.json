@@ -1,0 +1,101 @@
+{
+ "gram_cells": 8463,
+ "gram_slum_cells": 1730,
+ "auc_prob": 0.953,
+ "auc_g_tta": 0.653,
+ "auc_g_zs": 0.565,
+ "gram_fp_by_density": [
+  0.872,
+  0.958,
+  0.987,
+  0.991,
+  0.974
+ ],
+ "ours_fp_by_density": [
+  0.035,
+  0.081,
+  0.107,
+  0.104,
+  0.071
+ ],
+ "region_box_share": {
+  "kamrangirchar": 25.5,
+  "bhashantek": 13.0,
+  "karail_extension": 11.5,
+  "hazaribagh": 11.2,
+  "kallyanpur": 11.0,
+  "mirpur_beribadh": 8.1,
+  "korail": 6.8,
+  "tongi": 4.1,
+  "gulshan_baridhara": 20.6,
+  "uttara": 14.2,
+  "dhanmondi": 4.9,
+  "old_dhaka": 2.9
+ },
+ "weak_auc": 0.61,
+ "esa_auc_same_features": 0.947,
+ "ablation": {
+  "satellite only": 0.842,
+  "+ building height": 0.902,
+  "+ building density": 0.942,
+  "+ all building": 0.947
+ },
+ "ablation_cells": 8463,
+ "local": {
+  "all test cells": {
+   "esa": [
+    0.805,
+    0.712,
+    0.89
+   ],
+   "local": [
+    0.878,
+    0.76,
+    0.968
+   ]
+  },
+  "inside ESA slum areas": {
+   "esa": [
+    0.622,
+    0.455,
+    0.788
+   ],
+   "local": [
+    0.842,
+    0.704,
+    0.951
+   ]
+  }
+ },
+ "local_test": {
+  "rounds": [
+   1
+  ],
+  "cells": 144,
+  "slum_yes": 17,
+  "esa_core_cells": 71,
+  "esa_core_yes": 16,
+  "train_cells": 376,
+  "train_yes": 71
+ },
+ "round1_esa_core": {
+  "cells": 80,
+  "slum_yes": 16,
+  "informal_yes": 62
+ },
+ "labels_total": {
+  "round1": 200,
+  "round2": 401,
+  "round2_slum_yes": 71
+ },
+ "retest_slum": {
+  "cells": 60,
+  "agreement": 0.933,
+  "kappa": 0.707
+ },
+ "retest_informal": {
+  "cells": 60,
+  "agreement": 0.733,
+  "kappa": 0.546
+ }
+}

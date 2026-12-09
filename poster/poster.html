@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BanglaSlumNet poster</title>
+<!-- DRAFT layout for ISRC 2026 (A0 portrait). Every number comes from figures/numbers.json.
+     The wording is a placeholder draft: the authors must rewrite it in their own words. -->
+<style>
+@page { size: 841mm 1189mm; margin: 0; }
+:root { --ink:#0b0b0b; --muted:#52514e; --line:#d9d8d3; --navy:#12407a; --blue:#2a78d6; --orange:#eb6834;
+        --aqua:#1baf7a; --tint:#eef4fc; --warm:#fdf1ea; --paper:#ffffff; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:var(--paper); }
+body { width:841mm; height:1189mm; font-family:"Inter", sans-serif; color:var(--ink); font-size:27.5pt; line-height:1.32;
+       display:flex; flex-direction:column; overflow:hidden; }
+header { display:grid; grid-template-columns:150mm 1fr 150mm; align-items:center; gap:14mm; padding:16mm 24mm 10mm;
+         border-bottom:3mm solid var(--navy); }
+header img { width:100%; height:auto; max-height:115mm; object-fit:contain; }
+.titles { text-align:center; }
+h1 { font-size:76pt; line-height:1.05; margin:0 0 5mm; color:var(--navy); font-weight:800; letter-spacing:-0.01em; }
+h1 span { display:block; font-size:50pt; font-weight:600; color:var(--ink); margin-top:3mm; }
+.authors { font-size:30pt; font-weight:600; margin:0; }
+.affil { font-size:24pt; color:var(--muted); margin:2mm 0 0; }
+.hero { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; padding:9mm 24mm; background:var(--tint); }
+.stat { background:var(--paper); border-radius:5mm; padding:6mm 8mm; border-left:4mm solid var(--blue); }
+.stat.warn { border-left-color:var(--orange); }
+.stat .big { font-size:66pt; font-weight:800; line-height:1; color:var(--navy); }
+.stat .big small { font-size:34pt; font-weight:600; color:var(--muted); }
+.stat p { margin:3mm 0 0; font-size:24.5pt; }
+main { flex:1; display:grid; grid-template-columns:1fr 1fr 1fr; gap:12mm; padding:10mm 24mm 6mm; min-height:0; }
+.col { display:flex; flex-direction:column; gap:8mm; min-height:0; }
+section { background:var(--paper); border:0.6mm solid var(--line); border-radius:5mm; padding:7mm 8mm; }
+section.grow { flex:1; display:flex; flex-direction:column; }
+h2 { font-size:36pt; margin:0 0 4mm; color:var(--navy); font-weight:800; display:flex; align-items:center; gap:4mm; }
+h2 .n { display:inline-flex; align-items:center; justify-content:center; width:15mm; height:15mm; border-radius:50%;
+        background:var(--navy); color:#fff; font-size:24pt; flex:none; }
+p { margin:0 0 3mm; } ul { margin:0 0 3mm; padding-left:9mm; } li { margin:0 0 2mm; }
+.fig { width:100%; height:auto; display:block; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:end; }
+.cap { font-size:21pt; color:var(--muted); margin:3mm 0 0; }
+.take { background:var(--warm); border-radius:3mm; padding:4mm 6mm; font-weight:600; margin-top:auto; }
+.take.good { background:#e8f6f0; }
+table { border-collapse:collapse; width:100%; font-size:23pt; }
+td, th { text-align:left; padding:1.6mm 2mm; border-bottom:0.4mm solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:600; }
+.pipe { display:grid; grid-template-columns:1fr 9mm 1fr 9mm 1fr; align-items:center; margin:2mm 0 4mm; }
+.pipe .b { background:var(--tint); border-radius:3mm; padding:4mm; text-align:center; font-size:21pt; font-weight:600; line-height:1.2; }
+.pipe .a { text-align:center; font-size:30pt; color:var(--navy); }
+.refs { font-size:17pt; line-height:1.3; color:var(--muted); } .refs ol { padding-left:8mm; margin:0; }
+footer { display:grid; grid-template-columns:1fr auto; align-items:end; gap:10mm; padding:6mm 24mm 12mm; border-top:1.5mm solid var(--navy); }
+.tag { background:var(--navy); color:#fff; font-weight:800; font-size:44pt; padding:4mm 10mm; border-radius:4mm; text-align:center; line-height:1.05; }
+.tag small { display:block; font-size:17pt; font-weight:600; opacity:.85; }
+.meta { font-size:18pt; color:var(--muted); }
+.kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; margin-top:4mm; }
+.kpis div { background:var(--tint); border-radius:3mm; padding:3.5mm 4mm; font-size:20pt; line-height:1.2; }
+.kpis b { display:block; font-size:36pt; color:var(--navy); }
+.legend-dot { display:inline-block; width:6mm; height:6mm; border-radius:1mm; vertical-align:middle; margin-right:2mm; }
+</style></head>
+<body>
+<header>
+  <img src="figures/logo_10yr.png" alt="DURS 10-Year Anniversary logo">
+  <div class="titles">
+    <h1>BanglaSlumNet<span>An Open-Data Benchmark for Informal-Settlement Mapping in Dhaka</span></h1>
+    <p class="authors">Namare Shakib Angkon, Syed Zayan Anwar, Md. Abdullah Al Nafiz, Golam Bari Fardeen, Md. Masum Mizi</p>
+    <p class="affil">[Department, University] &middot; [contact e-mail]</p>
+  </div>
+  <img src="figures/logo_isrc.png" alt="ISRC 2026 logo">
+</header>
+
+<div class="hero">
+  <div class="stat warn"><div class="big">0.65 <small>vs 0.95</small></div>
+    <p>A state-of-the-art slum detector (GRAM, AAAI-26) against our open-data model, same 8,463 Dhaka cells (AUC).</p></div>
+  <div class="stat warn"><div class="big">72%</div>
+    <p>of cells that common "region-box" labels call slum are not slum in the expert reference map.</p></div>
+  <div class="stat"><div class="big">0.84 <small>vs 0.62</small></div>
+    <p>Finding slums inside expert-mapped areas: model trained on our local labels vs on the expert map (preliminary).</p></div>
+</div>
+
+<main>
+  <div class="col">
+    <section>
+      <h2><span class="n">1</span>Why Dhaka?</h2>
+      <p>Dhaka has no current, free, repeatable map of where its informal settlements are. The most detailed map is a
+        one-off, hand-drawn 2017 product.</p>
+      <p>Two cheap fixes are in use elsewhere: <b>models that claim to work in new cities</b>, and <b>rough
+        "region-box" labels</b>. Neither had been tested in Dhaka, where the formal city is as dense as its slums.</p>
+      <p><b>Questions.</b> (1) Does the state of the art transfer to Dhaka? (2) Are shortcut labels usable?
+        (3) What do free data need to work?</p>
+    </section>
+    <section>
+      <h2><span class="n">2</span>Data and method</h2>
+      <table>
+        <tr><th>Reference labels</th><td>ESA EO4SD-Urban informal settlements, 2017: 1,624 polygons, 303 km² mapped</td></tr>
+        <tr><th>Model inputs</th><td>Sentinel-2 (10 m) + Google Open Buildings 2.5D Temporal (density, height), 2017 &amp; 2023</td></tr>
+        <tr><th>Unit</th><td>100 m cells; 8,463 labelled (1,730 slum)</td></tr>
+        <tr><th>Evaluation</th><td>5-fold spatial cross-validation on 2 km blocks; dense formal areas as hard cases</td></tr>
+      </table>
+      <div class="pipe" style="margin-top:5mm">
+        <div class="b">Free satellite + building data</div><div class="a">&rarr;</div>
+        <div class="b">100 m cell features</div><div class="a">&rarr;</div>
+        <div class="b">Gradient boosting, spatial CV</div>
+      </div>
+      <p style="margin:0">Baseline: GRAM with its released weights, its own zoom-16 Esri imagery, all 12 regional experts and its
+        test-time adaptation, run on a Kaggle GPU.</p>
+    </section>
+    <section class="grow">
+      <h2><span class="n">3</span>Result: Dhaka, 2023</h2>
+      <img class="fig" src="figures/map_2023.svg" alt="Map of model probability of informal settlement across Dhaka, 2023, with the 2017 ESA outlines">
+      <p class="cap">Model probability of informal settlement (2023) with the expert 2017 outlines (black).</p>
+      <div class="kpis">
+        <div><b>35 km²</b>predicted informal settlement, 2023</div>
+        <div><b>24%</b>of built-up cells</div>
+        <div><b>79%</b>of 2017 expert-mapped slum cells still found</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="grow">
+      <h2><span class="n">4</span>The state of the art fails</h2>
+      <div class="row2">
+        <img class="fig" src="figures/gram_roc.svg" alt="ROC curves: ours AUC 0.95, GRAM adapted 0.65, GRAM zero-shot 0.56">
+        <img class="fig" src="figures/gram_density.svg" alt="Share of formal cells called slum by building density: GRAM 87 to 99 percent, ours 4 to 11 percent">
+      </div>
+      <p class="cap">Left: same 8,463 cells. Right: formal (non-slum) cells only, split into fifths by building density.</p>
+      <ul style="margin-top:4mm">
+        <li>Even with its own adaptation step, GRAM reaches AUC 0.65 against 0.95 for our model.</li>
+        <li>It calls 87–99% of formal areas slum, rising with how built-up they are: <b>it reads density, not informality.</b></li>
+        <li>11 of its 12 regional experts rank slums below formal areas.</li>
+      </ul>
+      <div class="kpis" style="margin-bottom:4mm">
+        <div><b>96%</b>of labelled built-up cells called slum by adapted GRAM</div>
+        <div><b>0.56 &rarr; 0.65</b>AUC gain from GRAM's own adaptation</div>
+        <div><b>11 / 12</b>regional experts below chance (AUC &lt; 0.5)</div>
+      </div>
+      <div class="take">Dense megacities break the cue that slum detectors learn elsewhere.</div>
+    </section>
+    <section class="grow">
+      <h2><span class="n">5</span>Shortcut labels are mostly wrong</h2>
+      <img class="fig" src="figures/region_boxes.svg" alt="Share of each region box that is slum: 4 to 26 percent">
+      <p class="cap">How much of each region labelled "slum" or "formal" is actually slum in the expert map.</p>
+      <img class="fig" src="figures/weak_labels.svg" alt="AUC 0.61 with region-box labels vs 0.95 with ESA labels" style="margin-top:4mm">
+      <p class="cap">Same model and test cells, two label sources.</p>
+      <ul style="margin-top:4mm">
+        <li>"Slum" regions are only 4–26% slum; "formal" control regions hold up to 21%.</li>
+        <li>Trained on them, the model drops from AUC 0.95 to 0.61.</li>
+      </ul>
+      <div class="kpis" style="margin-bottom:4mm">
+        <div><b>72%</b>of "slum"-box cells are not slum</div>
+        <div><b>23%</b>of "formal"-box cells are slum</div>
+        <div><b>866</b>cells get both labels from overlapping boxes</div>
+      </div>
+      <div class="take">Labels drawn as boxes around known slums teach the wrong thing.</div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section>
+      <h2><span class="n">6</span>Building density makes free data work</h2>
+      <img class="fig" src="figures/ablation.svg" alt="AUC: satellite only 0.84, plus height 0.90, plus density 0.94, all building data 0.95">
+      <p class="cap">Same model and folds, adding Open Buildings layers to Sentinel-2.</p>
+      <div class="take good">Building density, not height, carries most of the gain: 0.84 &rarr; 0.94.</div>
+    </section>
+    <section class="grow">
+      <h2><span class="n">7</span>Local labels: what counts as a slum?</h2>
+      <p>We labelled 601 cells on Nov-2023 imagery with two questions: <b>informal housing?</b> and <b>slum (bosti)?</b>
+        Of 80 cells that ESA maps as informal, 62 are informal housing but only 16 are slums.</p>
+      <table style="margin-bottom:4mm">
+        <tr><th>Label set</th><th>Cells</th><th>Slum</th><th>Informal</th></tr>
+        <tr><td>Test: stratified sample, whole city</td><td>200</td><td>18</td><td>119</td></tr>
+        <tr><td>Training: 26 known slum sites (OpenStreetMap)</td><td>401</td><td>71</td><td>229</td></tr>
+      </table>
+      <img class="fig" src="figures/local_labels.svg" alt="AUC for finding slums: trained on ESA labels 0.81 and 0.62, trained on local labels 0.88 and 0.84">
+      <p class="cap">Trained on 401 cells at 26 known slum sites; tested on 144 separate stratified cells (17 slums) from other spatial folds.
+        Bars: 95% bootstrap intervals. One annotator; preliminary.</p>
+      <div class="take good">The expert map captures informal housing; finding actual slums needs local labels.</div>
+    </section>
+    <section>
+      <h2><span class="n">8</span>Conclusion and next steps</h2>
+      <ul>
+        <li>Slum detectors and shortcut labels fail in Dhaka; free building-density data work once good labels exist.</li>
+        <li>Next: second annotator, larger test set, and public release of the benchmark.</li>
+      </ul>
+      <p style="margin:0"><b>Our contribution:</b> built the benchmark and pipeline, ran GRAM end to end, and created the local labels.</p>
+    </section>
+    <section class="refs">
+      <ol>
+        <li>ESA EO4SD-Urban, Dhaka informal settlements 2017 (CC BY 4.0).</li>
+        <li>GRAM: region-aware mixture-of-experts slum mapping, AAAI-26. arXiv:2511.10300.</li>
+        <li>Sirko W. et al. (2023). High-resolution building and road detection from Sentinel-2. arXiv:2310.11622.</li>
+        <li>Kuffer M., Pfeffer K., Sliuzas R. (2016). Slums from space: 15 years of slum mapping using remote sensing. Remote Sensing 8(6):455.</li>
+        <li>Copernicus Sentinel-2 Level-2A, ESA. Imagery for labelling: Esri World Imagery Wayback (viewed only).</li>
+      </ol>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="meta">Abstract ID ISRC-2026-1899 &middot; Code: github.com/namaray/BanglaSlumNet &middot;
+    Map data &copy; OpenStreetMap contributors (site names)</div>
+  <div class="tag"><small>Poster ID</small>M-P2-106</div>
+</footer>
+</body></html>
