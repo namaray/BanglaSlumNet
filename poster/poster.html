@@ -70,8 +70,8 @@ footer { display:grid; grid-template-columns:1fr auto; align-items:end; gap:10mm
     <p>A state-of-the-art slum detector (GRAM, AAAI-26) against our open-data model, same 8,463 Dhaka cells (AUC).</p></div>
   <div class="stat warn"><div class="big">72%</div>
     <p>of cells that common "region-box" labels call slum are not slum in the expert reference map.</p></div>
-  <div class="stat"><div class="big">0.84 <small>vs 0.62</small></div>
-    <p>Finding slums inside expert-mapped areas: model trained on our local labels vs on the expert map (preliminary).</p></div>
+  <div class="stat"><div class="big">18%</div>
+    <p>of cells inside expert-mapped informal areas are slums by local judgement, though 68% are informal housing (160 cells).</p></div>
 </div>
 
 <main>
@@ -161,18 +161,19 @@ footer { display:grid; grid-template-columns:1fr auto; align-items:end; gap:10mm
     </section>
     <section class="grow">
       <h2><span class="n">7</span>Local labels: what counts as a slum?</h2>
-      <p>We labelled 601 cells on Nov-2023 imagery with two questions: <b>informal housing?</b> and <b>slum (bosti)?</b>
-        Of 80 cells that ESA maps as informal, 62 are informal housing but only 16 are slums.</p>
+      <p>We labelled 751 cells on Nov-2023 imagery with two questions: <b>informal housing?</b> and <b>slum (bosti)?</b>
+        Of 160 test cells that ESA maps as informal, 108 are informal housing but only 29 are slums.</p>
       <table style="margin-bottom:4mm">
         <tr><th>Label set</th><th>Cells</th><th>Slum</th><th>Informal</th></tr>
-        <tr><td>Test: stratified sample, whole city</td><td>200</td><td>18</td><td>119</td></tr>
+        <tr><td>Test: stratified sample, whole city</td><td>350</td><td>33</td><td>184</td></tr>
         <tr><td>Training: 26 known slum sites (OpenStreetMap)</td><td>401</td><td>71</td><td>229</td></tr>
       </table>
-      <img class="fig" src="figures/local_labels.svg" alt="AUC for finding slums: trained on ESA labels 0.81 and 0.62, trained on local labels 0.88 and 0.84">
-      <p class="cap">Trained on 401 cells at 26 known slum sites; tested on 144 separate stratified cells (17 slums) from other spatial folds.
+      <img class="fig" src="figures/local_labels.svg" alt="AUC for finding slums: trained on ESA labels 0.80 and 0.67, trained on local labels 0.81 and 0.77">
+      <p class="cap">Trained on 401 cells at 26 known slum sites; tested on 251 stratified cells (31 slums) from other spatial folds.
         Bars: 95% bootstrap intervals. One annotator, preliminary: re-labelling 60 shuffled test cells a week later gave
         Cohen's &kappa; = 0.71 for slum (93% agreement) and 0.55 for informal housing.</p>
-      <div class="take good">The expert map captures informal housing; finding actual slums needs local labels.</div>
+      <div class="take good">The expert map captures informal housing, not slums. Local labels give a modest gain inside it
+        (0.77 vs 0.67), not yet significant.</div>
     </section>
     <section>
       <h2><span class="n">8</span>Conclusion and next steps</h2>
