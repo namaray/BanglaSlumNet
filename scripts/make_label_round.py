@@ -31,7 +31,7 @@ BLOCK_CELLS = 20   # 2 km blocks, as in the spatial CV
 MAX_PER_BLOCK = 2  # per stratum, so no single neighbourhood dominates
 
 
-def strata(cells, cfg, ref):
+def strata(cells, cfg, ref, partial_min=0.1):
     b = cfg["strata"]
     built = cells[cfg["labels"]["built_band"]] >= cfg["labels"]["built_min"]
     s = ref[ref.label == 1]  # reference-year slum cells define "dense" and "low-rise", as in the benchmark
@@ -41,19 +41,19 @@ def strata(cells, cfg, ref):
     out = pd.Series(pd.NA, index=cells.index, dtype="object")
     ok = (cells.mapped == 1) & built
     out[ok & (f >= 0.8)] = "esa_core"
-    out[ok & (f >= 0.1) & (f < 0.8)] = "esa_partial"
+    out[ok & (f >= partial_min) & (f < 0.8)] = "esa_partial"
     out[ok & (f == 0) & dense & low] = "lookalike"
     out[ok & (f == 0) & ~(dense & low)] = "other_built"
     return out
 
 
-def run(k, n, config, year, seed):
+def run(k, n, config, year, seed, max_per_block=MAX_PER_BLOCK, partial_min=0.1):
     cfg = load_benchmark_config(config)
     d = cfg["paths"]["derived_dir"]
     grid, _ = load_grid(os.path.join(d, "grid"))
     cells = pd.read_csv(os.path.join(d, f"cells_{year}.csv"))
     ref = pd.read_csv(os.path.join(d, f"cells_{cfg['reference_year']}.csv"))
-    cells["stratum"] = strata(cells, cfg, ref)
+    cells["stratum"] = strata(cells, cfg, ref, partial_min)
 
     # never re-show cells already rated (spot-check, earlier rounds)
     used = set()
@@ -67,7 +67,7 @@ def run(k, n, config, year, seed):
     for name, m in zip(STRATA, n):
         pool = cells[cells.stratum == name].sample(frac=1, random_state=rng.integers(1 << 31))
         pool["block"] = (pool.row // BLOCK_CELLS).astype(str) + "_" + (pool.col // BLOCK_CELLS).astype(str)
-        pool = pool[pool.groupby("block").cumcount() < MAX_PER_BLOCK]
+        pool = pool[pool.groupby("block").cumcount() < max_per_block]
         if len(pool) < m:
             raise ValueError(f"only {len(pool)} spread-out cells in stratum {name}, asked for {m}")
         picks.append(pool.head(m))
@@ -91,5 +91,7 @@ if __name__ == "__main__":
     p.add_argument("--year", type=int, default=2023)
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--config", default="config/benchmark.yaml")
+    p.add_argument("--max_per_block", type=int, default=MAX_PER_BLOCK, help="cells per stratum per 2 km block")
+    p.add_argument("--partial_min", type=float, default=0.1, help="lower ESA share of the esa_partial stratum")
     a = p.parse_args()
-    run(a.round, a.n, a.config, a.year, a.seed)
+    run(a.round, a.n, a.config, a.year, a.seed, a.max_per_block, a.partial_min)
