@@ -70,8 +70,8 @@ footer { display:grid; grid-template-columns:1fr auto; align-items:end; gap:10mm
     <p>A state-of-the-art slum detector (GRAM, AAAI-26) against our open-data model, same 8,463 Dhaka cells (AUC).</p></div>
   <div class="stat warn"><div class="big">72%</div>
     <p>of cells that common "region-box" labels call slum are not slum in the expert reference map.</p></div>
-  <div class="stat"><div class="big">18%</div>
-    <p>of cells inside expert-mapped informal areas are slums by local judgement, though 68% are informal housing (160 cells).</p></div>
+  <div class="stat"><div class="big">0.80 <small>vs 0.61</small></div>
+    <p>Finding real slums inside the expert map's core areas: model trained on our local labels vs on the expert map (AUC).</p></div>
 </div>
 
 <main>
@@ -161,25 +161,26 @@ footer { display:grid; grid-template-columns:1fr auto; align-items:end; gap:10mm
     </section>
     <section class="grow">
       <h2><span class="n">7</span>Local labels: what counts as a slum?</h2>
-      <p>We labelled 751 cells on Nov-2023 imagery with two questions: <b>informal housing?</b> and <b>slum (bosti)?</b>
-        Of 160 test cells that ESA maps as informal, 108 are informal housing but only 29 are slums.</p>
+      <p>We labelled 1,101 cells on Nov-2023 imagery with two questions: <b>informal housing?</b> and <b>slum (bosti)?</b>
+        Of 310 test cells in the expert map's core areas, 75% are informal housing but only <b>18% are slums</b>.</p>
       <table style="margin-bottom:4mm">
         <tr><th>Label set</th><th>Cells</th><th>Slum</th><th>Informal</th></tr>
-        <tr><td>Test: stratified sample, whole city</td><td>350</td><td>33</td><td>184</td></tr>
+        <tr><td>Test: stratified sample, whole city</td><td>700</td><td>76</td><td>424</td></tr>
         <tr><td>Training: 26 known slum sites (OpenStreetMap)</td><td>401</td><td>71</td><td>229</td></tr>
       </table>
-      <img class="fig" src="figures/local_labels.svg" alt="AUC for finding slums: trained on ESA labels 0.80 and 0.67, trained on local labels 0.81 and 0.77">
-      <p class="cap">Trained on 401 cells at 26 known slum sites; tested on 251 stratified cells (31 slums) from other spatial folds.
-        Bars: 95% bootstrap intervals. One annotator, preliminary: re-labelling 60 shuffled test cells a week later gave
-        Cohen's &kappa; = 0.71 for slum (93% agreement) and 0.55 for informal housing.</p>
-      <div class="take good">The expert map captures informal housing, not slums. Local labels give a modest gain inside it
-        (0.77 vs 0.67), not yet significant.</div>
+      <img class="fig" src="figures/local_labels.svg" alt="AUC for finding slums. All test cells: ESA labels 0.75, local labels 0.80. ESA areas 50 percent or more: 0.65 vs 0.77. ESA core: 0.61 vs 0.80">
+      <p class="cap">Trained on 401 cells at 26 known slum sites; tested on 656 decided cells of a separate 700-cell sample
+        (76 slums, 80 blocks) from other spatial folds. Bars: 95% intervals resampling 2 km blocks. One annotator:
+        re-labelling 60 shuffled test cells a week later gave Cohen's &kappa; = 0.71 for slum (93% agreement).</p>
+      <div class="take good">Inside the expert map, local labels find real slums far better: 0.80 vs 0.61
+        (difference +0.18, 95% CI +0.04 to +0.31).</div>
     </section>
     <section>
       <h2><span class="n">8</span>Conclusion and next steps</h2>
       <ul>
-        <li>Slum detectors and shortcut labels fail in Dhaka; free building-density data work once good labels exist.</li>
-        <li>Next: second annotator, larger test set, and public release of the benchmark.</li>
+        <li>Slum detectors and shortcut labels fail in Dhaka. Free building-density data reproduce the expert map, but
+          finding actual slums needs local labels.</li>
+        <li>Next: second annotator, more training sites, and public release of the benchmark.</li>
       </ul>
       <p style="margin:0"><b>Our contribution:</b> built the benchmark and pipeline, ran GRAM end to end, and created the local labels.</p>
     </section>

@@ -43,41 +43,89 @@
  "ablation_cells": 8463,
  "local": {
   "all test cells": {
-   "esa": [
-    0.798,
-    0.729,
-    0.863
-   ],
    "local": [
-    0.81,
-    0.714,
-    0.893
-   ]
+    0.8,
+    0.701,
+    0.875
+   ],
+   "esa": [
+    0.751,
+    0.674,
+    0.818
+   ],
+   "diff": [
+    0.049,
+    -0.049,
+    0.134
+   ],
+   "cells": 656,
+   "slum_yes": 76,
+   "blocks": 80
   },
-  "inside ESA slum areas": {
-   "esa": [
-    0.669,
-    0.561,
-    0.773
-   ],
+  "inside ESA areas (50% or more)": {
    "local": [
-    0.768,
-    0.66,
-    0.871
-   ]
+    0.773,
+    0.67,
+    0.845
+   ],
+   "esa": [
+    0.65,
+    0.552,
+    0.738
+   ],
+   "diff": [
+    0.123,
+    0.017,
+    0.227
+   ],
+   "cells": 440,
+   "slum_yes": 74,
+   "blocks": 63
+  },
+  "ESA core (80% or more)": {
+   "local": [
+    0.797,
+    0.683,
+    0.867
+   ],
+   "esa": [
+    0.615,
+    0.505,
+    0.713
+   ],
+   "diff": [
+    0.182,
+    0.043,
+    0.307
+   ],
+   "cells": 282,
+   "slum_yes": 56,
+   "blocks": 57
   }
  },
  "local_test": {
   "rounds": [
    1,
-   3
+   3,
+   5
   ],
-  "cells": 251,
-  "slum_yes": 31,
-  "esa_core_cells": 141,
-  "esa_core_yes": 29,
-  "train_cells": 376,
+  "cells": 700,
+  "decided": 656,
+  "slum_yes": 76,
+  "informal_yes": 424,
+  "blocks": 80,
+  "train_cells": 401,
   "train_yes": 71
+ },
+ "prevalence_esa_core": {
+  "cells": 310,
+  "slum_yes": 56,
+  "informal_yes": 234
+ },
+ "prevalence_esa_50_80": {
+  "cells": 170,
+  "slum_yes": 18,
+  "informal_yes": 113
  },
  "round1_esa_core": {
   "cells": 80,

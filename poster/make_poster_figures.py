@@ -44,8 +44,9 @@ def style():
 
 
 def save(fig, name):
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(OUT, "png"), exist_ok=True)
     fig.savefig(os.path.join(OUT, name + ".svg"), bbox_inches="tight", pad_inches=0.05, dpi=220)
+    fig.savefig(os.path.join(OUT, "png", name + ".png"), bbox_inches="tight", pad_inches=0.05, dpi=300)  # for Canva / PowerPoint
     plt.close(fig)
     print("  figure", name)
 
@@ -210,51 +211,61 @@ def fig_ablation():
 
 
 def fig_local():
+    """Local labels vs ESA labels for finding slums: train on round 2 (26 slum sites), test on rounds 1, 3, 5
+    (stratified, never at training cells) from other spatial folds. Both models predict every test cell;
+    intervals resample 2 km blocks (scripts/compare_local_labels.py)."""
     c = pd.read_csv("data/derived/cells_2023.csv")
     feats = [x for x in c.columns if x.split("_")[0] in ("s2", "ob", "dw", "ctx")]
 
-    def labelled(k, who="angkon"):
-        key = pd.read_csv(f"results/labelling/round{k}_key.csv").drop(columns=["ob_presence", "ob_height_mean"])
-        a = pd.read_csv(f"results/labelling/answers/round{k}_{who}.csv")[["id", "slum", "informal"]]
-        return key.merge(a, on="id").merge(c[["row", "col"] + feats], on=["row", "col"])
+    def labelled(k):
+        key = pd.read_csv(f"results/labelling/round{k}_key.csv").drop(columns=["ob_presence", "ob_height_mean", "slum_frac"])
+        a = pd.read_csv(f"results/labelling/answers/round{k}_angkon.csv")[["id", "slum", "informal"]]
+        return key.merge(a, on="id").merge(c[["row", "col", "slum_frac"] + feats], on=["row", "col"])
 
     tr = labelled(2)
-    te = labelled(1)
-    test_rounds = [1]
-    p3 = "results/labelling/answers/round3_angkon.csv"
-    if os.path.exists(p3) and pd.read_csv(p3).slum.notna().all():
-        te = pd.concat([te, labelled(3)], ignore_index=True)
-        test_rounds.append(3)
-    esa = pd.read_csv("results/runs/benchmark/oof_2023_2023_all.csv")[["row", "col", "prob"]].rename(columns={"prob": "esa"})
-    e = te[te.slum.isin(["yes", "no"])].merge(esa, on=["row", "col"])
+    te = pd.concat([labelled(k) for k in (1, 3, 5)], ignore_index=True)
+    te["block"] = (te.row // 20).astype(str) + "_" + (te.col // 20).astype(str)
+    esa_cells = c[c.label != -1]
+    e = te[te.slum.isin(["yes", "no"])].copy()
     t = tr[tr.slum.isin(["yes", "no"])]
-    e["local"] = np.nan
     for f in range(5):
+        i = e.fold == f
         m = HistGradientBoostingClassifier(class_weight="balanced", max_iter=200, learning_rate=.05, min_samples_leaf=10,
                                            random_state=0).fit(t[t.fold != f][feats], t[t.fold != f].slum == "yes")
-        i = e.fold == f
-        if i.any():
-            e.loc[i, "local"] = m.predict_proba(e.loc[i, feats])[:, 1]
+        e.loc[i, "local"] = m.predict_proba(e.loc[i, feats])[:, 1]
+        ee = esa_cells[esa_cells.fold != f]
+        e.loc[i, "esa"] = HistGradientBoostingClassifier(class_weight="balanced", max_iter=300, random_state=0) \
+            .fit(ee[feats], ee.label).predict_proba(e.loc[i, feats])[:, 1]
     rng = np.random.default_rng(0)
 
-    def auc_ci(df, col):
-        y, v = (df.slum == "yes").values, df[col].values
-        bs = []
+    def block_ci(df):
+        y, bl = (df.slum == "yes").values, df.block.values
+        ub = np.unique(bl)
+        idx = {b: np.where(bl == b)[0] for b in ub}
+        out = {"local": [], "esa": [], "diff": []}
         for _ in range(2000):
-            i = rng.integers(0, len(y), len(y))
-            if 0 < y[i].sum() < len(i):
-                bs.append(roc_auc_score(y[i], v[i]))
-        return roc_auc_score(y, v), *np.percentile(bs, [2.5, 97.5])
+            ii = np.concatenate([idx[b] for b in rng.choice(ub, len(ub))])
+            if 0 < y[ii].sum() < len(ii):
+                a, b = roc_auc_score(y[ii], df.local.values[ii]), roc_auc_score(y[ii], df.esa.values[ii])
+                out["local"].append(a), out["esa"].append(b), out["diff"].append(a - b)
+        r = {m: [roc_auc_score(y, df[m])] + list(np.percentile(out[m], [2.5, 97.5])) for m in ("local", "esa")}
+        r["diff"] = [r["local"][0] - r["esa"][0]] + list(np.percentile(out["diff"], [2.5, 97.5]))
+        return r, int(y.sum()), len(ub)
 
-    groups = [("all test cells", e), ("inside ESA slum areas", e[e.stratum == "esa_core"])]
-    res = {g: {m: auc_ci(df, m) for m in ["esa", "local"]} for g, df in groups}
-    NUM["local"] = {g: {m: [round(x, 3) for x in v] for m, v in r.items()} for g, r in res.items()}
-    NUM["local_test"] = {"rounds": test_rounds, "cells": len(e), "slum_yes": int((e.slum == "yes").sum()),
-                         "esa_core_cells": int((e.stratum == "esa_core").sum()),
-                         "esa_core_yes": int(((e.stratum == "esa_core") & (e.slum == "yes")).sum()),
-                         "train_cells": len(t), "train_yes": int((t.slum == "yes").sum())}
+    groups = [("all test cells", e), ("inside ESA areas\n(50% or more)", e[e.slum_frac >= .5]),
+              ("ESA core\n(80% or more)", e[e.slum_frac >= .8])]
+    res = {}
+    for g, df in groups:
+        r, ny, nb = block_ci(df)
+        res[g] = r
+        NUM.setdefault("local", {})[g.replace("\n", " ")] = {k: [round(x, 3) for x in v] for k, v in r.items()} | {"cells": len(df), "slum_yes": ny, "blocks": nb}
+    NUM["local_test"] = {"rounds": [1, 3, 5], "cells": len(te), "decided": len(e), "slum_yes": int((te.slum == "yes").sum()),
+                         "informal_yes": int((te.informal == "yes").sum()), "blocks": int(te.block.nunique()),
+                         "train_cells": len(tr), "train_yes": int((tr.slum == "yes").sum())}
+    for name, d in [("esa_core", te[te.slum_frac >= .8]), ("esa_50_80", te[(te.slum_frac >= .5) & (te.slum_frac < .8)])]:
+        NUM[f"prevalence_{name}"] = {"cells": len(d), "slum_yes": int((d.slum == "yes").sum()), "informal_yes": int((d.informal == "yes").sum())}
     fig, ax = plt.subplots(figsize=(W, W * 0.62))
-    x = np.arange(2)
+    x = np.arange(len(groups))
     for j, (m, color, name) in enumerate([("esa", LIGHT, "trained on ESA labels"), ("local", BLUE, "trained on our local labels")]):
         v = np.array([res[g][m] for g, _ in groups])
         bars = ax.bar(x + (j - .5) * 0.38, v[:, 0], 0.36, color=color, label=name, edgecolor=SURF, linewidth=2)
@@ -262,8 +273,8 @@ def fig_local():
                     ecolor=MUTED, elinewidth=2, capsize=6)
         for b, hi in zip(bars, v[:, 2]):
             ax.text(b.get_x() + b.get_width() / 2, hi + 0.012, f"{b.get_height():.2f}", ha="center", va="bottom",
-                    fontsize=20, fontweight=600)
-    ax.set_xticks(x, [f"{g}\n({int((df.slum == 'yes').sum())} slums)" for g, df in groups])
+                    fontsize=19, fontweight=600)
+    ax.set_xticks(x, [f"{g}\n{int((df.slum == 'yes').sum())} slums" for g, df in groups], fontsize=17)
     ax.set_ylabel("AUC: finding slums")
     ax.set_ylim(0.3, 1.08)
     ax.axhline(0.5, color="#b8b7b3", lw=1.5, ls="--")
