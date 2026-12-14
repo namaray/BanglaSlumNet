@@ -6,8 +6,8 @@
 ## Header
 BanglaSlumNet
 An Open-Data Benchmark for Informal-Settlement Mapping in Dhaka
-Namare Shakib Angkon, Syed Zayan Anwar, Md. Abdullah Al Nafiz, Golam Bari Fardeen, Md. Masum Mizi
-[Department, University] · [contact e-mail]
+Namare Shakib Angkon, Golam Bari Fardeen, Md. Masum Mizi, Md. Abdullah Al Nafiz, Syed Zayan Anwar, Shinthia Rahman
+Department of Computer Science & Engineering, United International University
 
 ## Headline numbers
 - 0.65 vs 0.95 A state-of-the-art slum detector (GRAM, AAAI-26) against our open-data model, same 8,463 Dhaka cells (AUC).

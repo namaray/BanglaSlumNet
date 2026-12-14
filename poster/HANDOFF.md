@@ -38,7 +38,7 @@ dark blue `#12407a`. Keep orange for "fails" and blue for "ours" if you restyle.
 ## Must do before upload
 
 1. **Rewrite all text in the team's own words.** ISRC does not permit AI-generated text. Keep the numbers.
-2. Fill in the affiliation and contact line (currently `[Department, University]`).
+2. Affiliation: Department of Computer Science & Engineering, United International University (done).
 3. Check the references (GRAM author names are missing).
 4. No satellite photos: the Esri imagery we labelled on may not be republished.
 
