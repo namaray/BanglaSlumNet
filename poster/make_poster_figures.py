@@ -300,28 +300,31 @@ def fig_inside():
     groups = [("expert map core\n(80%+ of cell)", te.slum_frac >= .8),
               ("expert map edge\n(50–80%)", (te.slum_frac >= .5) & (te.slum_frac < .8)),
               ("outside expert map\n(built-up sample)", te.slum_frac < .5)]
-    cats = [("bosti", "bosti (slum)", DARK, "white"), ("informal", "informal housing, not bosti", LIGHT, INK),
+    cats = [("bosti", "slum", DARK, "white"), ("informal", "informal housing, not slum", LIGHT, INK),
             ("formal", "formal / other", "#d9d8d3", INK), ("unsure", "unsure", "#f1f0ec", MUTED)]
+    labels = ["expert map\ncore", "expert map\nedge", "outside\nexpert map"]
     NUM["inside_expert_map"] = {}
-    fig, ax = plt.subplots(figsize=(W, W * 0.42))
+    fig, ax = plt.subplots(figsize=(W, W * 0.86))
     for i, (g, m) in enumerate(groups):
         d = te[m]
-        left = 0
+        bottom = 0
         NUM["inside_expert_map"][g.split("\n")[0]] = {"cells": len(d)} | {k: int((d.cat == k).sum()) for k, *_ in cats}
         for k, _, col, tc in cats:
             v = 100 * (d.cat == k).mean()
-            ax.barh(i, v, 0.66, left=left, color=col, edgecolor=SURF, linewidth=2)
+            ax.bar(i, v, 0.72, bottom=bottom, color=col, edgecolor=SURF, linewidth=2.5)
             if v >= 6:
-                ax.text(left + v / 2, i, f"{v:.0f}%", ha="center", va="center", color=tc, fontsize=20, fontweight=700)
-            left += v
-    ax.set_yticks(range(3), [f"{g}\nn = {int(m.sum())}" for g, m in groups], fontsize=17)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 100)
-    ax.set_xlabel("share of hand-labelled cells (%)")
+                ax.text(i, bottom + v / 2, f"{v:.0f}%", ha="center", va="center", color=tc, fontsize=30, fontweight=700)
+            bottom += v
+        if (d.cat == "bosti").mean() < .06:
+            ax.text(i, 2.5, f"slum {100 * (d.cat == 'bosti').mean():.0f}%", ha="center", va="bottom", color=DARK, fontsize=22,
+                    fontweight=700)
+    ax.set_xticks(range(3), [f"{lab}\nn = {int(m.sum())}" for lab, (_, m) in zip(labels, groups)], fontsize=22)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("share of hand-labelled cells (%)", fontsize=22)
     ax.grid(False)
     from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(color=col, label=lab) for _, lab, col, _ in cats], loc="upper center", ncol=2,
-              fontsize=17, bbox_to_anchor=(0.45, 1.36))
+    ax.legend(handles=[Patch(color=col, label=lab) for _, lab, col, _ in cats], loc="lower center", ncol=2,
+              fontsize=22, bbox_to_anchor=(0.45, 1.0), handlelength=1.2, columnspacing=1.2)
     save(fig, "inside_expert_map")
 
 
