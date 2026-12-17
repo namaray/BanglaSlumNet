@@ -1,0 +1,16 @@
+
+GRAM tta: test cells with GRAM output 700/700
+  target=slum     all test cells  n=656 yes= 76  AUC 0.45 [0.36, 0.56]
+  target=slum     ESA >=50%       n=440 yes= 74  AUC 0.39 [0.29, 0.50]
+  target=slum     ESA core >=80%  n=282 yes= 56  AUC 0.35 [0.25, 0.48]
+  target=informal all test cells  n=628 yes=424  AUC 0.69 [0.63, 0.75]
+  target=informal ESA >=50%       n=437 yes=347  AUC 0.61 [0.52, 0.70]
+  target=informal ESA core >=80%  n=286 yes=234  AUC 0.52 [0.41, 0.64]
+
+GRAM zeroshot: test cells with GRAM output 700/700
+  target=slum     all test cells  n=656 yes= 76  AUC 0.51 [0.42, 0.60]
+  target=slum     ESA >=50%       n=440 yes= 74  AUC 0.47 [0.38, 0.56]
+  target=slum     ESA core >=80%  n=282 yes= 56  AUC 0.46 [0.34, 0.58]
+  target=informal all test cells  n=628 yes=424  AUC 0.62 [0.56, 0.68]
+  target=informal ESA >=50%       n=437 yes=347  AUC 0.59 [0.51, 0.67]
+  target=informal ESA core >=80%  n=286 yes=234  AUC 0.51 [0.40, 0.61]
