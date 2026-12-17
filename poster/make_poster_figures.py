@@ -300,7 +300,7 @@ def fig_inside():
     groups = [("expert map core\n(80%+ of cell)", te.slum_frac >= .8),
               ("expert map edge\n(50–80%)", (te.slum_frac >= .5) & (te.slum_frac < .8)),
               ("outside expert map\n(built-up sample)", te.slum_frac < .5)]
-    cats = [("bosti", "slum", DARK, "white"), ("informal", "informal housing, not slum", LIGHT, INK),
+    cats = [("bosti", "slum", DARK, "white"), ("informal", "unplanned housing, not slum", LIGHT, INK),
             ("formal", "formal / other", "#d9d8d3", INK), ("unsure", "unsure", "#f1f0ec", MUTED)]
     labels = ["expert map\ncore", "expert map\nedge", "outside\nexpert map"]
     NUM["inside_expert_map"] = {}
