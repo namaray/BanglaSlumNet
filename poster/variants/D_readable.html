@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BanglaSlumNet poster (D: readable)</title>
+<!-- Design D: research questions up front, big type, five figures, one takeaway per section.
+     Numbers come from figures/numbers.json. Wording is a draft: rewrite it in your own words. -->
+<style>
+@page { size: 841mm 1189mm; margin: 0; }
+:root { --ink:#0b0b0b; --muted:#4a4a46; --line:#d9d8d3; --navy:#12407a; --blue:#2a78d6; --orange:#eb6834;
+        --aqua:#1baf7a; --tint:#eef4fc; --warm:#fdeee6; --good:#e3f5ee; --paper:#ffffff; }
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; background:var(--paper); }
+body { width:841mm; height:1189mm; font-family:"Inter", sans-serif; color:var(--ink); font-size:31pt; line-height:1.28;
+       display:flex; flex-direction:column; overflow:hidden; }
+b { font-weight:800; }
+p { margin:0; }
+
+/* header */
+header { display:grid; grid-template-columns:120mm 1fr 120mm; align-items:center; gap:12mm; padding:10mm 22mm 7mm;
+         background:var(--navy); color:#fff; }
+header .logo { background:#fff; border-radius:5mm; padding:4mm; display:flex; align-items:center; justify-content:center; height:100mm; }
+header img { max-width:100%; max-height:100%; object-fit:contain; }
+.titles { text-align:center; }
+h1 { font-size:96pt; line-height:1; margin:0 0 4mm; font-weight:900; letter-spacing:-0.015em; }
+h1 span { display:block; font-size:40pt; font-weight:600; margin-top:4mm; letter-spacing:0; }
+.authors { font-size:25pt; font-weight:600; margin-top:5mm; }
+.affil { font-size:23pt; opacity:.85; margin-top:1.5mm; }
+
+main { flex:1; display:flex; flex-direction:column; gap:9mm; padding:10mm 22mm 8mm; min-height:0; }
+.row { display:grid; gap:9mm; min-height:0; }
+
+/* research-question cards */
+.rqs { grid-template-columns:1fr 0.78fr; }
+.rqlist { display:flex; flex-direction:column; gap:7mm; }
+.rq { display:grid; grid-template-columns:46mm 1fr; gap:7mm; align-items:center; border-radius:6mm; padding:8mm 9mm;
+      background:var(--tint); border:0.8mm solid #cfdff3; }
+.rq .id { background:var(--navy); color:#fff; border-radius:5mm; font-weight:900; font-size:46pt; text-align:center;
+          padding:5mm 0; line-height:1; }
+.rq .q { font-size:41pt; font-weight:800; line-height:1.12; color:var(--navy); }
+.rq .a { margin-top:3mm; font-size:34pt; }
+.chip { display:inline-block; font-weight:900; color:#fff; border-radius:3mm; padding:0.5mm 4mm; margin-right:3mm; }
+.chip.no { background:var(--orange); } .chip.yes { background:var(--aqua); }
+.method { border:0.8mm solid var(--line); border-radius:6mm; padding:6mm 9mm; }
+.method h3 { margin:0 0 3mm; font-size:34pt; color:var(--navy); }
+.pipe { display:grid; grid-template-columns:1fr 10mm 1fr 10mm 1fr; align-items:center; }
+.pipe .b { background:var(--tint); border-radius:4mm; padding:4mm; text-align:center; font-size:25pt; font-weight:700; line-height:1.15; }
+.pipe .ar { text-align:center; font-size:36pt; color:var(--navy); font-weight:900; }
+.method p { font-size:26pt; margin-top:4mm; color:var(--muted); }
+
+/* generic panels */
+section { border:0.8mm solid var(--line); border-radius:6mm; padding:7mm 9mm; display:flex; flex-direction:column; min-height:0; }
+h2 { font-size:50pt; line-height:1.05; margin:0 0 5mm; color:var(--navy); font-weight:900; display:flex; align-items:center; gap:5mm; }
+h2 .id { background:var(--navy); color:#fff; border-radius:4mm; font-size:32pt; padding:2mm 5mm; flex:none; }
+.figs { display:flex; gap:6mm; align-items:flex-end; justify-content:center; flex:1; min-height:0; }
+.figs img { height:100%; max-width:100%; object-fit:contain; display:block; min-height:0; }
+.take { margin-top:5mm; border-radius:4mm; padding:5mm 7mm; font-size:32pt; font-weight:800; line-height:1.2; background:var(--warm); }
+.take.good { background:var(--good); }
+.big { display:flex; gap:6mm; margin-top:5mm; }
+.big div { flex:1; background:var(--tint); border-radius:4mm; padding:4mm 6mm; font-size:24pt; line-height:1.15; }
+.big strong { display:block; font-size:52pt; font-weight:900; color:var(--navy); line-height:1.05; }
+.map p { font-size:24pt; color:var(--muted); margin-top:3mm; text-align:center; }
+
+.r2 { grid-template-columns:1fr 1fr; flex:1.05; }
+.r3 { grid-template-columns:0.9fr 1.1fr; flex:1.1; }
+
+/* bottom */
+.message { background:var(--navy); color:#fff; border-radius:6mm; padding:7mm 12mm; font-size:44pt; font-weight:900;
+           line-height:1.15; text-align:center; }
+.message small { display:block; font-size:27pt; font-weight:600; opacity:.9; margin-top:2mm; }
+footer { display:grid; grid-template-columns:1fr auto; gap:12mm; align-items:end; padding:0 22mm 10mm; }
+.refs { font-size:16.5pt; line-height:1.3; color:var(--muted); }
+.refs ol { margin:0; padding-left:7mm; }
+.tag { background:var(--navy); color:#fff; font-weight:900; font-size:46pt; padding:4mm 10mm; border-radius:4mm; text-align:center; line-height:1.05; }
+.tag small { display:block; font-size:17pt; font-weight:600; opacity:.85; }
+</style></head>
+<body>
+<header>
+  <div class="logo"><img src="../figures/logo_10yr.png" alt="DURS 10-Year Anniversary logo"></div>
+  <div class="titles">
+    <h1>BanglaSlumNet<span>An Open-Data Benchmark for Informal-Settlement Mapping in Dhaka</span></h1>
+    <p class="authors">Namare Shakib Angkon, Golam Bari Fardeen, Md. Masum Mizi, Md. Abdullah Al Nafiz, Syed Zayan Anwar, Shinthia Rahman</p>
+    <p class="affil">Department of Computer Science &amp; Engineering, United International University</p>
+  </div>
+  <div class="logo"><img src="../figures/logo_isrc.png" alt="ISRC 2026 logo"></div>
+</header>
+
+<main>
+  <!-- research questions + map -->
+  <div class="row rqs">
+    <div class="rqlist">
+      <div class="rq"><div class="id">RQ1</div><div>
+        <p class="q">Does a state-of-the-art slum detector work in Dhaka?</p>
+        <p class="a"><span class="chip no">No</span>AUC <b>0.65</b> vs <b>0.95</b> for our model</p></div></div>
+      <div class="rq"><div class="id">RQ2</div><div>
+        <p class="q">Can rough "region-box" labels replace expert maps?</p>
+        <p class="a"><span class="chip no">No</span><b>72%</b> of "slum"-box cells are not slum</p></div></div>
+      <div class="rq"><div class="id">RQ3</div><div>
+        <p class="q">Can free, open data find Dhaka's slums?</p>
+        <p class="a"><span class="chip yes">Yes</span>with <b>building density</b> + <b>local labels</b></p></div></div>
+      <div class="method">
+        <h3>How we tested it</h3>
+        <div class="pipe">
+          <div class="b">Sentinel-2 + Open Buildings</div><div class="ar">&rarr;</div>
+          <div class="b">100 m grid cells</div><div class="ar">&rarr;</div>
+          <div class="b">Gradient boosting</div>
+        </div>
+        <p>8,463 cells scored against the 2017 ESA expert map; spatial cross-validation on 2 km blocks.</p>
+      </div>
+    </div>
+    <section class="map">
+      <h2>Dhaka, 2023</h2>
+      <div class="figs"><img src="../figures/map_2023.svg" alt="Predicted probability of informal settlement across Dhaka in 2023 with 2017 ESA outlines"></div>
+      <p>Predicted informal settlement, 2023 (black: 2017 expert outlines)</p>
+    </section>
+  </div>
+
+  <!-- RQ1 and RQ2 -->
+  <div class="row r2">
+    <section>
+      <h2><span class="id">RQ1</span>The state of the art fails</h2>
+      <div class="figs">
+        <img src="../figures/gram_roc.svg" alt="ROC: ours AUC 0.95, GRAM adapted 0.65, zero-shot 0.56">
+        <img src="../figures/gram_density.svg" alt="Formal cells called slum by density: GRAM 87-99%, ours 4-11%">
+      </div>
+      <div class="take">GRAM calls <b>87–99%</b> of formal areas slum. It reads density, not informality.</div>
+    </section>
+    <section>
+      <h2><span class="id">RQ2</span>Shortcut labels are wrong</h2>
+      <div class="figs"><img src="../figures/region_boxes.svg" alt="Share of each region box that is slum in the expert map: 4 to 26 percent"></div>
+      <div class="big">
+        <div><strong>4–26%</strong>of each "slum" box is slum</div>
+        <div><strong>0.61</strong>AUC when trained on boxes (vs 0.95)</div>
+      </div>
+      <div class="take">Boxes drawn around known slums teach the model the wrong thing.</div>
+    </section>
+  </div>
+
+  <!-- RQ3 -->
+  <div class="row r3">
+    <section>
+      <h2><span class="id">RQ3</span>Density does the work</h2>
+      <div class="figs"><img src="../figures/ablation.svg" alt="AUC: satellite only 0.84, plus height 0.90, plus density 0.94, all building data 0.95"></div>
+      <div class="take good">Adding building density: AUC <b>0.84 &rarr; 0.94</b>. Height adds little.</div>
+    </section>
+    <section>
+      <h2><span class="id">RQ3</span>Local labels find real slums</h2>
+      <div class="figs"><img src="../figures/local_labels.svg" alt="AUC for finding slums: local labels 0.80 vs ESA-trained 0.61 in ESA core areas"></div>
+      <div class="take good">In the expert map's core areas only <b>18%</b> of cells are slums. Our 1,101 local labels: <b>0.80</b> vs <b>0.61</b>.</div>
+    </section>
+  </div>
+
+  <div class="message">Slum mapping in Dhaka is limited by labels, not by models.
+    <small>Next: a second annotator, more training sites, and a public benchmark release.</small></div>
+</main>
+
+<footer>
+  <div class="refs">
+    <p>[1] ESA EO4SD-Urban, Dhaka informal settlements 2017 (CC BY 4.0). [2] GRAM: region-aware mixture-of-experts slum mapping, AAAI-26, arXiv:2511.10300.
+      [3] Sirko W. et al. (2023), building detection from Sentinel-2, arXiv:2310.11622. [4] Kuffer M. et al. (2016), Slums from space, Remote Sensing 8(6):455.
+      [5] Copernicus Sentinel-2 L2A. Labelling imagery: Esri World Imagery Wayback (viewed only, not reproduced).</p>
+    <p>Code: github.com/namaray/BanglaSlumNet &middot; Abstract ID ISRC-2026-1899</p>
+  </div>
+  <div class="tag"><small>Poster ID</small>M-P2-106</div>
+</footer>
+</body></html>
