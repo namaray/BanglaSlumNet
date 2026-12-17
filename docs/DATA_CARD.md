@@ -90,3 +90,24 @@ once, from the 2017 labels, and reused for 2023.
   classes; they are not independent tests.
 - **Mapped-area boundary** is reconstructed from administrative units, not ESA's own boundary.
 - **Open Buildings Temporal** is itself a model output estimated from Sentinel-2, and ends in 2023.
+
+## How ESA mapped the reference labels
+
+Source: *EO4SD-Urban Dhaka Operations Report*, Issue 2.6, Jan 2020 (GAF AG for ESA; World Bank data
+catalog 0041703, file `eo4sd-urban_dhaka_operations_report_v2-6_inclqc.pdf`, not stored in git).
+
+- **Imagery (p. 17):** purchased VHR scenes: QuickBird 0.6 m (3 Apr 2017; 2006 scenes for change),
+  Pléiades 0.5 m (23 Mar 2017).
+- **Method (pp. 72–73):** semi-automatic + visual (CAPI) interpretation of neighbourhoods by visible
+  features: very small, mostly low dwellings; heterogeneous roofing; organic layout, narrow dirt roads,
+  no set-backs; very high roof coverage, little green/open space; pockets in formal fabric or hazardous
+  sites. MMU 0.1–0.25 ha. Typology by rules (e.g. high density = sealing > 0.8; low density
+  0.1–0.8; linear = < 10 m from river/railway; under trees = greenness > 0.7).
+- **Definition (p. 72):** cites UN-Habitat, "informal settlements (sometimes referred as slums)"; the
+  product is explicitly a map of **"probable informal settlements"**; confirmation "needs local expert
+  knowledge engagement and field validation" (no field validation reported for this product).
+- **Accuracy (pp. 19–23):** overall 89%, from stratified random points checked by visual
+  interpretation of the same VHR imagery. "The distinction between Informal settlements/Slums
+  categories is approximate."
+- **Implication for this benchmark:** ESA intends "slum", but delineates whole neighbourhoods; at
+  100 m our hand labels find 18% bosti-type slum and 57% unplanned non-slum housing in its core.
