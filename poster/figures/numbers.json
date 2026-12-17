@@ -127,6 +127,29 @@
   "slum_yes": 18,
   "informal_yes": 113
  },
+ "inside_expert_map": {
+  "expert map core": {
+   "cells": 310,
+   "bosti": 56,
+   "informal": 178,
+   "formal": 52,
+   "unsure": 24
+  },
+  "expert map edge": {
+   "cells": 170,
+   "bosti": 18,
+   "informal": 95,
+   "formal": 38,
+   "unsure": 19
+  },
+  "outside expert map": {
+   "cells": 220,
+   "bosti": 2,
+   "informal": 75,
+   "formal": 114,
+   "unsure": 29
+  }
+ },
  "round1_esa_core": {
   "cells": 80,
   "slum_yes": 16,

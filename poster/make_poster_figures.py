@@ -283,6 +283,48 @@ def fig_local():
     save(fig, "local_labels")
 
 
+def fig_inside():
+    """What the expert (ESA) map contains: share of hand-labelled test cells (rounds 1, 3, 5) that are bosti,
+    informal housing that is not bosti, formal/other, or unsure, by how much of the cell ESA maps as informal.
+    'Outside' cells were sampled from built-up areas (incl. dense formal look-alikes), not the whole city."""
+    c = pd.read_csv("data/derived/cells_2023.csv")[["row", "col", "slum_frac"]]
+
+    def labelled(k):
+        key = pd.read_csv(f"results/labelling/round{k}_key.csv").drop(columns=["ob_presence", "ob_height_mean", "slum_frac"])
+        a = pd.read_csv(f"results/labelling/answers/round{k}_angkon.csv")[["id", "slum", "informal"]]
+        return key.merge(a, on="id").merge(c, on=["row", "col"])
+
+    te = pd.concat([labelled(k) for k in (1, 3, 5)], ignore_index=True)
+    cat = np.select([te.slum == "yes", te.informal == "yes", te.informal == "no"], ["bosti", "informal", "formal"], "unsure")
+    te["cat"] = cat
+    groups = [("expert map core\n(80%+ of cell)", te.slum_frac >= .8),
+              ("expert map edge\n(50–80%)", (te.slum_frac >= .5) & (te.slum_frac < .8)),
+              ("outside expert map\n(built-up sample)", te.slum_frac < .5)]
+    cats = [("bosti", "bosti (slum)", DARK, "white"), ("informal", "informal housing, not bosti", LIGHT, INK),
+            ("formal", "formal / other", "#d9d8d3", INK), ("unsure", "unsure", "#f1f0ec", MUTED)]
+    NUM["inside_expert_map"] = {}
+    fig, ax = plt.subplots(figsize=(W, W * 0.42))
+    for i, (g, m) in enumerate(groups):
+        d = te[m]
+        left = 0
+        NUM["inside_expert_map"][g.split("\n")[0]] = {"cells": len(d)} | {k: int((d.cat == k).sum()) for k, *_ in cats}
+        for k, _, col, tc in cats:
+            v = 100 * (d.cat == k).mean()
+            ax.barh(i, v, 0.66, left=left, color=col, edgecolor=SURF, linewidth=2)
+            if v >= 6:
+                ax.text(left + v / 2, i, f"{v:.0f}%", ha="center", va="center", color=tc, fontsize=20, fontweight=700)
+            left += v
+    ax.set_yticks(range(3), [f"{g}\nn = {int(m.sum())}" for g, m in groups], fontsize=17)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("share of hand-labelled cells (%)")
+    ax.grid(False)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=col, label=lab) for _, lab, col, _ in cats], loc="upper center", ncol=2,
+              fontsize=17, bbox_to_anchor=(0.45, 1.36))
+    save(fig, "inside_expert_map")
+
+
 def numbers_from_tables():
     k = pd.read_csv("results/labelling/round1_key.csv").merge(
         pd.read_csv("results/labelling/answers/round1_angkon.csv")[["id", "slum", "informal"]], on="id")
@@ -315,6 +357,7 @@ if __name__ == "__main__":
     fig_weak()
     fig_ablation()
     fig_local()
+    fig_inside()
     numbers_from_tables()
     with open(os.path.join(OUT, "numbers.json"), "w") as f:
         json.dump(NUM, f, indent=1)
