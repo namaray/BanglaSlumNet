@@ -284,8 +284,8 @@ def fig_local():
 
 
 def fig_inside():
-    """What the expert (ESA) map contains: share of hand-labelled test cells (rounds 1, 3, 5) answered slum,
-    not slum, or unsure, by how much of the cell ESA maps as informal settlement.
+    """What the expert (ESA) map contains: share of hand-labelled test cells (rounds 1, 3, 5) that are bosti,
+    informal housing that is not bosti, formal/other, or unsure, by how much of the cell ESA maps as informal.
     'Outside' cells were sampled from built-up areas (incl. dense formal look-alikes), not the whole city."""
     c = pd.read_csv("data/derived/cells_2023.csv")[["row", "col", "slum_frac"]]
 
@@ -295,12 +295,13 @@ def fig_inside():
         return key.merge(a, on="id").merge(c, on=["row", "col"])
 
     te = pd.concat([labelled(k) for k in (1, 3, 5)], ignore_index=True)
-    cat = np.select([te.slum == "yes", te.slum == "no"], ["bosti", "notslum"], "unsure")
+    cat = np.select([te.slum == "yes", te.informal == "yes", te.informal == "no"], ["bosti", "informal", "formal"], "unsure")
     te["cat"] = cat
     groups = [("expert map core\n(80%+ of cell)", te.slum_frac >= .8),
               ("expert map edge\n(50–80%)", (te.slum_frac >= .5) & (te.slum_frac < .8)),
               ("outside expert map\n(built-up sample)", te.slum_frac < .5)]
-    cats = [("bosti", "slum", DARK, "white"), ("notslum", "not slum", "#d9d8d3", INK), ("unsure", "unsure", "#f1f0ec", MUTED)]
+    cats = [("bosti", "slum", DARK, "white"), ("informal", "informal housing, not slum", LIGHT, INK),
+            ("formal", "formal / other", "#d9d8d3", INK), ("unsure", "unsure", "#f1f0ec", MUTED)]
     labels = ["expert map\ncore", "expert map\nedge", "outside\nexpert map"]
     NUM["inside_expert_map"] = {}
     fig, ax = plt.subplots(figsize=(W, W * 0.86))
@@ -322,8 +323,8 @@ def fig_inside():
     ax.set_ylabel("share of hand-labelled cells (%)", fontsize=22)
     ax.grid(False)
     from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(color=col, label=lab) for _, lab, col, _ in cats], loc="lower center", ncol=3,
-              fontsize=22, bbox_to_anchor=(0.5, 1.0), handlelength=1.2, columnspacing=1.2)
+    ax.legend(handles=[Patch(color=col, label=lab) for _, lab, col, _ in cats], loc="lower center", ncol=2,
+              fontsize=22, bbox_to_anchor=(0.45, 1.0), handlelength=1.2, columnspacing=1.2)
     save(fig, "inside_expert_map")
 
 
