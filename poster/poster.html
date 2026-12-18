@@ -102,18 +102,17 @@ h2 .rq { margin-left:auto; font-size:22pt; }
     <section>
       <h2><span class="n">2</span>Data and method</h2>
       <p class="line"><b>Inputs:</b> Sentinel-2 + Open Buildings (free)</p>
-      <p class="line"><b>Labels:</b> ESA "informal settlement" map 2017 + our slum labels</p>
+      <p class="line"><b>Slum labels:</b> ESA 2017 outlines whole neighbourhoods; ours mark each 100 m cell</p>
       <p class="line"><b>Cells:</b> 100 m grid, 8,463 labelled</p>
-      <p class="line"><b>Model:</b> gradient boosting</p>
-      <p class="line" style="border:0;margin:0"><b>Test:</b> spatial CV on 2 km blocks</p>
+      <p class="line" style="border:0;margin:0"><b>Model:</b> boosted trees, 2 km block CV</p>
     </section>
     <section>
       <h2><span class="n">3</span>Our slum labels</h2>
-      <p>Two questions per 100 m cell, on 2023 imagery: <b>unplanned housing?</b> and <b>slum?</b></p>
+      <p>Each 100 m cell, 2023 imagery: <b>is this a slum?</b></p>
       <div class="kpis" style="margin:0">
         <div><b>1,101</b>cells hand-labelled</div>
         <div><b>26</b>known slum sites for training</div>
-        <div><b>&kappa; 0.71</b>re-label agreement</div>
+        <div><b>&kappa; 0.71</b>same-annotator re-label</div>
       </div>
     </section>
     <section class="grow">
@@ -161,8 +160,8 @@ h2 .rq { margin-left:auto; font-size:22pt; }
   <div class="col">
     <section>
       <h2><span class="n">7</span>Expert map &ne; slums<span class="rq">RQ2</span></h2>
-      <img class="fig" src="figures/inside_expert_map.svg" alt="Inside the expert map core: 18 percent slum, 57 percent unplanned housing that is not slum, 17 percent formal, 8 percent unsure">
-      <div class="take" style="margin-top:4mm">The expert map mostly shows unplanned housing, not slums.</div>
+      <img class="fig" src="figures/inside_expert_map.svg" alt="Hand-labelled cells: expert map core 18 percent slum, 73 percent not slum; edge 11 percent slum; outside 1 percent slum">
+      <div class="take" style="margin-top:4mm">Only 18% of the expert map's core is slum. It outlines whole neighbourhoods.</div>
     </section>
     <section class="grow">
       <h2><span class="n">8</span>Local labels find slums<span class="rq">RQ3</span></h2>
