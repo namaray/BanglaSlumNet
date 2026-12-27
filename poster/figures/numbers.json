@@ -131,23 +131,23 @@
   "expert map core": {
    "cells": 310,
    "bosti": 56,
-   "informal": 178,
+   "informal": 150,
    "formal": 52,
-   "unsure": 24
+   "unsure": 52
   },
   "expert map edge": {
    "cells": 170,
    "bosti": 18,
-   "informal": 95,
+   "informal": 83,
    "formal": 38,
-   "unsure": 19
+   "unsure": 31
   },
   "outside expert map": {
    "cells": 220,
    "bosti": 2,
-   "informal": 75,
+   "informal": 72,
    "formal": 114,
-   "unsure": 29
+   "unsure": 32
   }
  },
  "round1_esa_core": {

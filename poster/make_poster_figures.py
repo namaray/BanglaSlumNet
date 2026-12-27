@@ -295,7 +295,9 @@ def fig_inside():
         return key.merge(a, on="id").merge(c, on=["row", "col"])
 
     te = pd.concat([labelled(k) for k in (1, 3, 5)], ignore_index=True)
-    cat = np.select([te.slum == "yes", te.informal == "yes", te.informal == "no"], ["bosti", "informal", "formal"], "unsure")
+    # "unsure" = unsure on either question, so "not slum" only holds cells with a definite slum "no"
+    cat = np.select([te.slum == "yes", (te.slum == "unsure") | (te.informal == "unsure"), te.informal == "yes"],
+                    ["bosti", "unsure", "informal"], "formal")
     te["cat"] = cat
     groups = [("expert map core\n(80%+ of cell)", te.slum_frac >= .8),
               ("expert map edge\n(50–80%)", (te.slum_frac >= .5) & (te.slum_frac < .8)),

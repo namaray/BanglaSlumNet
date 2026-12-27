@@ -110,4 +110,4 @@ catalog 0041703, file `eo4sd-urban_dhaka_operations_report_v2-6_inclqc.pdf`, not
   interpretation of the same VHR imagery. "The distinction between Informal settlements/Slums
   categories is approximate."
 - **Implication for this benchmark:** ESA intends "slum", but delineates whole neighbourhoods; at
-  100 m our hand labels find 18% bosti-type slum and 57% unplanned non-slum housing in its core.
+  100 m our hand labels find 18% bosti-type slum and 48% unplanned non-slum housing in its core (17% unsure on either question).
