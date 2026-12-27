@@ -67,8 +67,8 @@ def fig_map(cfg, grid):
     fig, ax = plt.subplots(figsize=(W, 9.6))
     im = ax.imshow(np.ma.masked_invalid(prob), extent=(left, right, bottom, top), cmap=cmap, vmin=0, vmax=1,
                    interpolation="nearest", rasterized=True)
-    esa.boundary.plot(ax=ax, color=INK, lw=0.35)
-    mapped.boundary.plot(ax=ax, color=INK, lw=1.4)
+    esa.boundary.plot(ax=ax, color=ORANGE, lw=0.5)
+    mapped.boundary.plot(ax=ax, color="#8a8984", lw=1.0)
     ax.set_axis_off()
     b = mapped.total_bounds
     ax.set_xlim(b[0] - 300, b[2] + 300)
